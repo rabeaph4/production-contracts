@@ -8,14 +8,7 @@ const path = require('path');
 const Database = require('better-sqlite3');
 
 const PORT = 5050;
-const DB_PATH = path.join(__dirname, 'database.db');
-```[cite: 25]
-
-### الخطوات:
-1. اضغط على **أيقونة القلم (Edit)** في أعلى يمين الكود لفتح وضع التعديل.
-2. عدّل **السطر رقم 11** ليصبح هكذا:
-   ```javascript
-   const DB_PATH = path.join(__dirname, 'data', 'database.db');
+const DB_PATH = path.join(__dirname, 'data', 'database.db');
 
 const app = express();
 app.use(express.json({ limit: '100mb' }));
