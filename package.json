@@ -10,5 +10,9 @@
   "dependencies": {
     "express": "^4.19.2",
     "better-sqlite3": "^11.5.0"
-  }
+  },
+  "engines": {
+  "node": "20.x"
+}
+  
 }
