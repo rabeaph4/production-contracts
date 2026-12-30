@@ -178,7 +178,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log('========================================================');
   console.log(' نظام إدارة عقود الإنتاج يعمل الآن على جهازك');
   console.log(' افتح المتصفح على: http://localhost:' + PORT);
