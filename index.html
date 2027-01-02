@@ -4740,6 +4740,119 @@ addEventListener('resize',fitSoon);
 }
 </style>
 
+<style>
+@media (max-width: 768px) {
+  /* 1. إخفاء النص العمودي المكرر (::before) الذي كان يضغط الشاشة */
+  #mainTable tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+  #mainTable tbody td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. رأس الأعمدة الأربعة بنفس العرض بالبكسل */
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 7px 8px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 6px !important;
+    margin: 6px 0 4px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    align-items: center !important;
+    direction: ltr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.78 !important;
+  }
+
+  /* 3. صفوف الأرقام متراصة ومنع التداخل تماماً */
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: ltr !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15) !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-right: 4px !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .rem-col { color: #dc2626 !important; }
+
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 4px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  .mobile-pct-badge {
+    display: inline-block !important;
+    margin-inline-start: 6px !important;
+    padding: 1px 6px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    background: rgba(37, 99, 235, 0.14) !important;
+    color: #2563eb !important;
+  }
+}
+</style>
+
 <script>
 (function(){
   let currentCur = 'EGP';
@@ -4753,16 +4866,17 @@ addEventListener('resize',fitSoon);
     return (!isNaN(v) && v > 0) ? v : 50;
   }
 
+  // استخراج أول رقم منطقي فقط (يمنع دمج رقمين معاً في رقم عملاق)
   function parseNum(txt){
     if(txt == null) return null;
-    const cleaned = String(txt).replace(/[,،\s]/g, '').replace(/[^\d.\-]/g, '');
-    if(!cleaned || cleaned === '-' || cleaned === '.') return null;
-    const n = parseFloat(cleaned);
+    const m = String(txt).replace(/،/g, ',').match(/-?\d[\d,]*(?:\.\d+)?/);
+    if(!m) return null;
+    const n = parseFloat(m[0].replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }
 
   function formatVal(num, isUsd, doRound){
-    if(num == null || isNaN(num)) return '-';
+    if(num == null || isNaN(num)) return '0';
     let val = isUsd ? num / getUsdRate() : num;
     val = doRound ? Math.round(val / 1000) * 1000 : Math.round(val);
     return (isUsd ? '$' : '') + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -4916,7 +5030,6 @@ addEventListener('resize',fitSoon);
 
         tds.forEach((td, i) => {
           if(td === firstCell || td === filmCell) return;
-          if(headers[i] && !td.getAttribute('data-label')) td.setAttribute('data-label', headers[i]);
 
           if(td.dataset.rawVal === undefined){
             const origNum = parseNum(td.textContent);
