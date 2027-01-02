@@ -25,7 +25,96 @@
 body{margin:0;background:var(--paper);color:var(--ink);font-family:'Tajawal',sans-serif;min-height:100vh;}
 body.lang-en{font-family:'Inter',sans-serif;}
 .app{max-width:1500px;margin:0 auto;padding:22px 20px 70px;}
+#mobileMenuBtn, #menuBackdrop, .drawer-head { display: none; }
 
+@media (max-width: 768px) {
+  #mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 20px;
+    cursor: pointer;
+    flex: none;
+  }
+  #menuBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 998;
+    backdrop-filter: blur(2px);
+  }
+  #menuBackdrop.show {
+    display: block;
+  }
+  .top-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 270px;
+    max-width: 82vw;
+    background: #ffffff !important;
+    z-index: 999;
+    padding: 18px 14px 30px !important;
+    gap: 8px !important;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    transform: translateX(105%);
+    transition: transform 0.28s cubic-bezier(.32, .72, 0, 1);
+  }
+  html[dir="ltr"] .top-actions {
+    transform: translateX(-105%);
+  }
+  .top-actions.drawer-open {
+    transform: translateX(0) !important;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 800;
+    font-size: 15px;
+    color: #0f172a;
+  }
+  #drawerCloseBtn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .top-actions .btn,
+  .top-actions select,
+  .top-actions .round-box {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 11px 12px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+  .topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+}
 /* header */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap;gap:12px;}
 .brand{display:flex;align-items:center;gap:12px;}
@@ -4209,6 +4298,40 @@ addEventListener('resize',fitSoon);
   if(window.ResizeObserver){ const ro=new ResizeObserver(()=>requestAnimationFrame(fit));
     document.querySelectorAll('.topbar,#summary').forEach(el=>ro.observe(el)); ro.observe(document.body); }
   fit();
+})();
+</script>
+  <script>
+(function(){
+  const topbar = document.querySelector('.topbar');
+  const actions = document.querySelector('.top-actions');
+  if(!topbar || !actions) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'mobileMenuBtn';
+  btn.setAttribute('aria-label', 'القائمة');
+  btn.textContent = '☰';
+  topbar.prepend(btn);
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'menuBackdrop';
+  document.body.appendChild(backdrop);
+
+  const head = document.createElement('div');
+  head.className = 'drawer-head';
+  head.innerHTML = '<span>القائمة</span><button type="button" id="drawerCloseBtn">✕</button>';
+  actions.prepend(head);
+
+  const open = () => { actions.classList.add('drawer-open'); backdrop.classList.add('show'); };
+  const close = () => { actions.classList.remove('drawer-open'); backdrop.classList.remove('show'); };
+
+  btn.addEventListener('click', open);
+  backdrop.addEventListener('click', close);
+  head.querySelector('#drawerCloseBtn').addEventListener('click', close);
+
+  actions.querySelectorAll('button, label.btn').forEach(el => {
+    el.addEventListener('click', close);
+  });
 })();
 </script>
 </body>
