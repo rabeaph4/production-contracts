@@ -28,7 +28,96 @@ body.lang-en{font-family:'Inter',sans-serif;}
 #mobileMenuBtn, #menuBackdrop, .drawer-head { display: none; }
 
 @media (max-width: 768px) {
+/* ===== محاذاة الأرقام بدقة تحت بعضها + تقسيم العمودين (إجمالي الفيلم / حصة الشركة) ===== */
+.mobile-film-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mobile-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mobile-ctrl-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
 
+/* شارة نسبة الشركة بجانب اسم الفيلم */
+.mobile-pct-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  padding: 2px 7px;
+  border-radius: 12px;
+  background: var(--gold-light);
+  color: var(--gold-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* صف عناوين العمودين داخل كل بطاقة فيلم */
+.mobile-col-head {
+  display: grid !important;
+  grid-template-columns: 1.2fr 1fr 1fr !important;
+  gap: 6px !important;
+  padding: 6px 4px !important;
+  margin: 4px 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink-soft) !important;
+  align-items: end !important;
+}
+.mobile-col-head .col-lbl-right {
+  text-align: end !important;
+  line-height: 1.25;
+}
+.mobile-col-head .pct-sub {
+  display: block;
+  color: var(--gold-dark);
+  font-size: 10px;
+}
+
+/* تنسيق الأرقام أسفل بعضها بحيث تتساوى بداية كل رقم */
+#mainTable tbody tr:not(.grp-row) td .num-align,
+.mobile-fin-grid .val-col {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  text-align: end !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  white-space: nowrap !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+}
+
+/* شبكة البند الواحد: (اسم البند | إجمالي الفيلم | حصة الشركة) */
+.mobile-fin-grid {
+  display: grid !important;
+  grid-template-columns: 1.2fr 1fr 1fr !important;
+  gap: 6px !important;
+  width: 100% !important;
+  align-items: center !important;
+}
+.mobile-fin-grid .lbl-col {
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  text-align: start;
+}
   /* ===== مربعات الإجماليات في سطر واحد أنيق ومنسق على الموبايل ===== */
 .summary {
   display: flex !important;
@@ -4507,6 +4596,186 @@ addEventListener('resize',fitSoon);
   const tableEl = document.getElementById('mainTable');
   if(tableEl){
     new MutationObserver(enhanceMobileTable).observe(tableEl, { childList: true, subtree: true });
+  }
+})();
+</script>
+  <script>
+(function(){
+  let currentCur = 'EGP';   // العملة الحالية: EGP أو USD
+  let roundMode = false;    // حالة تقريب الأرقام (مفعل / غير مفعل)
+
+  // تنسيق الرقم بـ tabular-nums مع دعم التقريب
+  function formatVal(val, isUsd, isRound){
+    if(isNaN(val)) return '—';
+    const num = isRound ? Math.round(val) : val;
+    const formatted = Math.abs(num).toLocaleString('en-US', {
+      minimumFractionDigits: isRound ? 0 : 0,
+      maximumFractionDigits: isRound ? 0 : 2
+    });
+    const sign = num < 0 ? '-' : '';
+    return sign + formatted + (isUsd ? ' $' : '');
+  }
+
+  // استخراج قيمة رقمية من نص الخلية
+  function parseNum(txt){
+    const cleaned = (txt || '').replace(/[^0-9.\-]/g, '');
+    return cleaned === '' ? NaN : parseFloat(cleaned);
+  }
+
+  // البحث عن نسبة الشركة من داخل صف الفيلم (مثال: 40% أو 50%)
+  function getCompanyPct(tr){
+    const pctEl = tr.querySelector('.party-chip .ppct, [class*="pct"]');
+    if(pctEl){
+      const m = pctEl.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
+      if(m) return parseFloat(m[1]);
+    }
+    const rowMatch = tr.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
+    return rowMatch ? parseFloat(rowMatch[1]) : 100;
+  }
+
+  // تطبيق التحويل (جنيه / دولار) والتقريب على الصفحة الأصلية أو البطاقات
+  function triggerSystemCurrency(cur){
+    currentCur = cur;
+    const curSelect = document.querySelector('select#currency, select[id*="cur"], select[name*="cur"]');
+    if(curSelect){
+      const opt = Array.from(curSelect.options).find(o =>
+        cur === 'USD'
+          ? /usd|\$|دولار/i.test(o.value + ' ' + o.text)
+          : /egp|جني|ج\.م/i.test(o.value + ' ' + o.text)
+      );
+      if(opt){
+        curSelect.value = opt.value;
+        curSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    enhanceMobileTable();
+  }
+
+  function triggerSystemRound(){
+    roundMode = !roundMode;
+    // محاولة تفعيل زر/قائمة التقريب الأصلية في النظام إن وُجدت
+    const roundBox = document.querySelector('.round-box select, select[id*="round"]');
+    if(roundBox){
+      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
+      roundBox.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    enhanceMobileTable();
+  }
+
+  function enhanceMobileTable(){
+    const table = document.getElementById('mainTable');
+    if(!table) return;
+
+    const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
+    const isUsd = currentCur === 'USD';
+
+    table.querySelectorAll('tbody tr:not(.grp-row)').forEach(tr => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if(!tds.length) return;
+
+      const pct = getCompanyPct(tr);
+
+      // 1. إضافة أزرار (Show in USD/EGP) + (تقريب الأرقام) بجانب رقم الفيلم في الخلية الأولى
+      const firstCell = tds[0];
+      let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
+      if(!ctrlWrap){
+        ctrlWrap = document.createElement('div');
+        ctrlWrap.className = 'mobile-film-controls';
+
+        const curBtn = document.createElement('button');
+        curBtn.type = 'button';
+        curBtn.className = 'mobile-ctrl-btn btn-cur-toggle';
+        curBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerSystemCurrency(currentCur === 'USD' ? 'EGP' : 'USD');
+        });
+
+        const rndBtn = document.createElement('button');
+        rndBtn.type = 'button';
+        rndBtn.className = 'mobile-ctrl-btn btn-rnd-toggle';
+        rndBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerSystemRound();
+        });
+
+        ctrlWrap.appendChild(curBtn);
+        ctrlWrap.appendChild(rndBtn);
+        firstCell.appendChild(ctrlWrap);
+      }
+
+      // تحديث نصوص وحالة الأزرار
+      const curBtn = ctrlWrap.querySelector('.btn-cur-toggle');
+      const rndBtn = ctrlWrap.querySelector('.btn-rnd-toggle');
+      if(curBtn){
+        curBtn.textContent = isUsd ? 'Show in EGP' : 'Show in USD';
+        curBtn.classList.toggle('active', isUsd);
+      }
+      if(rndBtn){
+        rndBtn.textContent = roundMode ? 'تقريب: مفعّل' : 'تقريب الأرقام';
+        rndBtn.classList.toggle('active', roundMode);
+      }
+
+      // 2. إظهار نسبة الشركة بجانب اسم الفيلم
+      const filmCell = tds.find(td => td.querySelector('.film-name'));
+      if(filmCell){
+        let pctBadge = filmCell.querySelector('.mobile-pct-badge');
+        if(!pctBadge){
+          pctBadge = document.createElement('span');
+          pctBadge.className = 'mobile-pct-badge';
+          const nameEl = filmCell.querySelector('.film-name') || filmCell;
+          nameEl.appendChild(pctBadge);
+        }
+        pctBadge.textContent = pct + '%';
+
+        // إضافة صف عنوان العمودين (إجمالي الفيلم | حصة الشركة + النسبة) أسفل اسم الفيلم مباشرة
+        let colHead = filmCell.parentElement.querySelector('.mobile-col-head-row');
+        if(!colHead){
+          colHead = document.createElement('div');
+          colHead.className = 'mobile-col-head mobile-col-head-row';
+          colHead.innerHTML =
+            '<span>البند</span>' +
+            '<span class="col-lbl-right">إجمالي الفيلم</span>' +
+            '<span class="col-lbl-right">حصة الشركة<span class="pct-sub">(' + pct + '%)</span></span>';
+          filmCell.insertAdjacentElement('afterend', colHead);
+        } else {
+          const pctSub = colHead.querySelector('.pct-sub');
+          if(pctSub) pctSub.textContent = '(' + pct + '%)';
+        }
+      }
+
+      // 3. تقسيم كل خلية مالية إلى عمودين: (إجمالي الفيلم | حصة الشركة) مع محاذاة الأرقام بدقة
+      tds.forEach((td, i) => {
+        if(headers[i] && !td.getAttribute('data-label')) {
+          td.setAttribute('data-label', headers[i]);
+        }
+        if(td.classList.contains('fin-cell') && !td.dataset.originalVal){
+          const raw = parseNum(td.textContent);
+          if(!isNaN(raw)) td.dataset.originalVal = String(raw);
+        }
+        if(td.classList.contains('fin-cell') && td.dataset.originalVal !== undefined){
+          const totalVal = parseFloat(td.dataset.originalVal);
+          const shareVal = totalVal * (pct / 100);
+          td.innerHTML =
+            '<div class="mobile-fin-grid">' +
+              '<span class="lbl-col">' + (headers[i] || '') + '</span>' +
+              '<span class="val-col">' + formatVal(totalVal, isUsd, roundMode) + '</span>' +
+              '<span class="val-col">' + formatVal(shareVal, isUsd, roundMode) + '</span>' +
+            '</div>';
+        }
+      });
+    });
+  }
+
+  enhanceMobileTable();
+  const tableEl = document.getElementById('mainTable');
+  if(tableEl){
+    let busy = false;
+    new MutationObserver(() => {
+      if(busy) return;
+      busy = true;
+      enhanceMobileTable();
+      busy = false;
+    }).observe(tableEl, { childList: true, subtree: true });
   }
 })();
 </script>
