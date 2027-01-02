@@ -4460,5 +4460,55 @@ addEventListener('resize',fitSoon);
   });
 })();
 </script>
+  <script>
+(function(){
+  function enhanceMobileTable(){
+    const table = document.getElementById('mainTable');
+    if(!table) return;
+
+    // 1. قراءة أسماء الأعمدة من رأس الجدول تلقائياً
+    const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
+
+    // 2. وضع بيان (اسم العمود) بجانب كل رقم في كل صف فيلم
+    table.querySelectorAll('tbody tr:not(.grp-row)').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      tds.forEach((td, i) => {
+        if(headers[i] && !td.getAttribute('data-label')) {
+          td.setAttribute('data-label', headers[i]);
+        }
+      });
+
+      // 3. إضافة زر Show in USD بجوار رقم الفيلم (في أول خانة)
+      const firstCell = tds[0];
+      if(firstCell && !firstCell.querySelector('.mobile-usd-btn')) {
+        const badge = document.createElement('button');
+        badge.type = 'button';
+        badge.className = 'mobile-usd-btn';
+        badge.textContent = 'Show in USD';
+        badge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          // البحث عن قائمة أو زر العملة الأصلي في الصفحة وتفعيله تلقائياً
+          const curSelect = document.querySelector('select#currency, select[id*="cur"], select[name*="cur"]');
+          if(curSelect){
+            const usdOpt = Array.from(curSelect.options).find(o => /usd|\$|دولار/i.test(o.value + ' ' + o.text));
+            if(usdOpt){
+              curSelect.value = usdOpt.value;
+              curSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        });
+        firstCell.appendChild(badge);
+      }
+    });
+  }
+
+  // تشغيل التحديث عند تحميل الصفحة وعند أي تغيير في الجدول (بحث/فلتر/تحديث)
+  enhanceMobileTable();
+  const tableEl = document.getElementById('mainTable');
+  if(tableEl){
+    new MutationObserver(enhanceMobileTable).observe(tableEl, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
 </html>
