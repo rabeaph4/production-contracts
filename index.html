@@ -4814,7 +4814,7 @@ addEventListener('resize',fitSoon);
     } finally {
       isUpdating = false;
       if(observer && table){
-        observer.observe(table, { childList: true, subtree: false });
+        observer.observe(table, { childList: true, subtree: true });
       }
     }
   }
