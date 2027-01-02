@@ -4649,241 +4649,14 @@ addEventListener('resize',fitSoon);
   fit();
 })();
 </script>
-  <script>
-(function(){
-  const topbar = document.querySelector('.topbar');
-  const actions = document.querySelector('.top-actions');
-  if(!topbar || !actions) return;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.id = 'mobileMenuBtn';
-  btn.setAttribute('aria-label', 'القائمة');
-  btn.textContent = '☰';
-  topbar.prepend(btn);
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'menuBackdrop';
-  document.body.appendChild(backdrop);
-
-  const head = document.createElement('div');
-  head.className = 'drawer-head';
-  head.innerHTML = '<span>القائمة</span><button type="button" id="drawerCloseBtn">✕</button>';
-  actions.prepend(head);
-
-  const open = () => { actions.classList.add('drawer-open'); backdrop.classList.add('show'); };
-  const close = () => { actions.classList.remove('drawer-open'); backdrop.classList.remove('show'); };
-
-  btn.addEventListener('click', open);
-  backdrop.addEventListener('click', close);
-  head.querySelector('#drawerCloseBtn').addEventListener('click', close);
-
-  actions.querySelectorAll('button, label.btn').forEach(el => {
-    el.addEventListener('click', close);
-  });
-})();
-</script>
-  <script>
-(function(){
-  function enhanceMobileTable(){
-    const table = document.getElementById('mainTable');
-    if(!table) return;
-
-    // 1. قراءة أسماء الأعمدة من رأس الجدول تلقائياً
-    const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
-
-    // 2. وضع بيان (اسم العمود) بجانب كل رقم في كل صف فيلم
-    table.querySelectorAll('tbody tr:not(.grp-row)').forEach(tr => {
-      const tds = tr.querySelectorAll('td');
-      tds.forEach((td, i) => {
-        if(headers[i] && !td.getAttribute('data-label')) {
-          td.setAttribute('data-label', headers[i]);
-        }
-      });
-
-      // 3. إضافة زر Show in USD بجوار رقم الفيلم (في أول خانة)
-      const firstCell = tds[0];
-      if(firstCell && !firstCell.querySelector('.mobile-usd-btn')) {
-        const badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'mobile-usd-btn';
-        badge.textContent = 'Show in USD';
-        badge.addEventListener('click', (e) => {
-          e.stopPropagation();
-          // البحث عن قائمة أو زر العملة الأصلي في الصفحة وتفعيله تلقائياً
-          const curSelect = document.querySelector('select#currency, select[id*="cur"], select[name*="cur"]');
-          if(curSelect){
-            const usdOpt = Array.from(curSelect.options).find(o => /usd|\$|دولار/i.test(o.value + ' ' + o.text));
-            if(usdOpt){
-              curSelect.value = usdOpt.value;
-              curSelect.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-          }
-        });
-        firstCell.appendChild(badge);
-      }
-    });
-  }
-
-  // تشغيل التحديث عند تحميل الصفحة وعند أي تغيير في الجدول (بحث/فلتر/تحديث)
-  enhanceMobileTable();
-  const tableEl = document.getElementById('mainTable');
-  if(tableEl){
-    new MutationObserver(enhanceMobileTable).observe(tableEl, { childList: true, subtree: true });
-  }
-})();
-</script>
-  <script>
-(function(){
-  let currentCur = 'EGP';   // العملة الحالية: EGP أو USD
-  let roundMode = false;    // حالة تقريب الأرقام (مفعل / غير مفعل)
-
-  // تنسيق الرقم بـ tabular-nums مع دعم التقريب
-  function formatVal(val, isUsd, isRound){
-    if(isNaN(val)) return '—';
-    const num = isRound ? Math.round(val) : val;
-    const formatted = Math.abs(num).toLocaleString('en-US', {
-      minimumFractionDigits: isRound ? 0 : 0,
-      maximumFractionDigits: isRound ? 0 : 2
-    });
-    const sign = num < 0 ? '-' : '';
-    return sign + formatted + (isUsd ? ' $' : '');
-  }
-
-  // استخراج قيمة رقمية من نص الخلية
-  function parseNum(txt){
-    const cleaned = (txt || '').replace(/[^0-9.\-]/g, '');
-    return cleaned === '' ? NaN : parseFloat(cleaned);
-  }
-
-  // البحث عن نسبة الشركة من داخل صف الفيلم (مثال: 40% أو 50%)
-  function getCompanyPct(tr){
-    const pctEl = tr.querySelector('.party-chip .ppct, [class*="pct"]');
-    if(pctEl){
-      const m = pctEl.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
-      if(m) return parseFloat(m[1]);
-    }
-    const rowMatch = tr.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
-    return rowMatch ? parseFloat(rowMatch[1]) : 100;
-  }
-
-  // تطبيق التحويل (جنيه / دولار) والتقريب على الصفحة الأصلية أو البطاقات
-  function triggerSystemCurrency(cur){
-    currentCur = cur;
-    const curSelect = document.querySelector('select#currency, select[id*="cur"], select[name*="cur"]');
-    if(curSelect){
-      const opt = Array.from(curSelect.options).find(o =>
-        cur === 'USD'
-          ? /usd|\$|دولار/i.test(o.value + ' ' + o.text)
-          : /egp|جني|ج\.م/i.test(o.value + ' ' + o.text)
-      );
-      if(opt){
-        curSelect.value = opt.value;
-        curSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-    enhanceMobileTable();
-  }
-
-  function triggerSystemRound(){
-    roundMode = !roundMode;
-    // محاولة تفعيل زر/قائمة التقريب الأصلية في النظام إن وُجدت
-    const roundBox = document.querySelector('.round-box select, select[id*="round"]');
-    if(roundBox){
-      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
-      roundBox.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    enhanceMobileTable();
-  }
-
-  function enhanceMobileTable(){
-    const table = document.getElementById('mainTable');
-    if(!table) return;
-
-    const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
-    const isUsd = currentCur === 'USD';
-
-    table.querySelectorAll('tbody tr:not(.grp-row)').forEach(tr => {
-      const tds = Array.from(tr.querySelectorAll('td'));
-      if(!tds.length) return;
-
-      const pct = getCompanyPct(tr);
-
-      // 1. إضافة أزرار (Show in USD/EGP) + (تقريب الأرقام) بجانب رقم الفيلم في الخلية الأولى
-      const firstCell = tds[0];
-      let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
-      if(!ctrlWrap){
-        ctrlWrap = document.createElement('div');
-        ctrlWrap.className = 'mobile-film-controls';
-
-        const curBtn = document.createElement('button');
-        curBtn.type = 'button';
-        curBtn.className = 'mobile-ctrl-btn btn-cur-toggle';
-        curBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          triggerSystemCurrency(currentCur === 'USD' ? 'EGP' : 'USD');
-        });
-
-        const rndBtn = document.createElement('button');
-        rndBtn.type = 'button';
-        rndBtn.className = 'mobile-ctrl-btn btn-rnd-toggle';
-        rndBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          triggerSystemRound();
-        });
-
-        ctrlWrap.appendChild(curBtn);
-        ctrlWrap.appendChild(rndBtn);
-        firstCell.appendChild(ctrlWrap);
-      }
-
-      // تحديث نصوص وحالة الأزرار
-      const curBtn = ctrlWrap.querySelector('.btn-cur-toggle');
-      const rndBtn = ctrlWrap.querySelector('.btn-rnd-toggle');
-      if(curBtn){
-        curBtn.textContent = isUsd ? 'Show in EGP' : 'Show in USD';
-        curBtn.classList.toggle('active', isUsd);
-      }
-      if(rndBtn){
-        rndBtn.textContent = roundMode ? 'تقريب: مفعّل' : 'تقريب الأرقام';
-        rndBtn.classList.toggle('active', roundMode);
-      }
-
-      // 2. إظهار نسبة الشركة بجانب اسم الفيلم
-      const filmCell = tds.find(td => td.querySelector('.film-name'));
-      if(filmCell){
-        let pctBadge = filmCell.querySelector('.mobile-pct-badge');
-        if(!pctBadge){
-          pctBadge = document.createElement('span');
-          pctBadge.className = 'mobile-pct-badge';
-          const nameEl = filmCell.querySelector('.film-name') || filmCell;
-          nameEl.appendChild(pctBadge);
-        }
-        pctBadge.textContent = pct + '%';
-
-        // إضافة صف عنوان العمودين (إجمالي الفيلم | حصة الشركة + النسبة) أسفل اسم الفيلم مباشرة
-        let colHead = filmCell.parentElement.querySelector('.mobile-col-head-row');
-        if(!colHead){
-          colHead = document.createElement('div');
-          colHead.className = 'mobile-col-head mobile-col-head-row';
-          colHead.innerHTML =
-            '<span>البند</span>' +
-            '<span class="col-lbl-right">إجمالي الفيلم</span>' +
-            '<span class="col-lbl-right">حصة الشركة<span class="pct-sub">(' + pct + '%)</span></span>';
-          filmCell.insertAdjacentElement('afterend', colHead);
-        } else {
-          const pctSub = colHead.querySelector('.pct-sub');
-          if(pctSub) pctSub.textContent = '(' + pct + '%)';
-        }
-      }
-<script>
+ <script>
 (function(){
   let currentCur = 'EGP';
   let roundMode = false;
   let observer = null;
   let isUpdating = false;
 
-  // 1. تشغيل القائمة الجانبية (Drawer) على الموبايل
+  // 1. القائمة الجانبية (Drawer) على الموبايل
   function initMobileDrawer(){
     const topbar = document.querySelector('.topbar');
     const actions = document.querySelector('.top-actions');
@@ -4916,24 +4689,9 @@ addEventListener('resize',fitSoon);
     });
   }
 
-  // 2. دوال مساعدة لتنسيق الأرقام واستخراج نسبة الشركة
-  function formatVal(val, isUsd, isRound){
-    if(isNaN(val)) return '—';
-    const num = isRound ? Math.round(val) : val;
-    const formatted = Math.abs(num).toLocaleString('en-US', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: isRound ? 0 : 2
-    });
-    return (num < 0 ? '-' : '') + formatted + (isUsd ? ' $' : '');
-  }
-
-  function parseNum(txt){
-    const cleaned = (txt || '').replace(/[^0-9.\-]/g, '');
-    return cleaned === '' ? NaN : parseFloat(cleaned);
-  }
-
+  // 2. دوال مساعدة
   function getCompanyPct(tr){
-    const pctEl = tr.querySelector('.party-chip .ppct, [class*="pct"]');
+    const pctEl = tr.querySelector('.co-pct, .party-chip .ppct, [class*="pct"]');
     if(pctEl){
       const m = pctEl.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
       if(m) return parseFloat(m[1]);
@@ -4944,45 +4702,38 @@ addEventListener('resize',fitSoon);
 
   function triggerSystemCurrency(cur){
     currentCur = cur;
-    const curSelect = document.querySelector('select#currency, select[id*="cur"], select[name*="cur"]');
+    const curSelect = document.getElementById('displayCurrency');
     if(curSelect){
-      const opt = Array.from(curSelect.options).find(o =>
-        cur === 'USD'
-          ? /usd|\$|دولار/i.test(o.value + ' ' + o.text)
-          : /egp|جني|ج\.م/i.test(o.value + ' ' + o.text)
-      );
-      if(opt){
-        curSelect.value = opt.value;
-        curSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      curSelect.value = cur;
+      curSelect.dispatchEvent(new Event('change', { bubbles: true }));
     }
     safeEnhanceTable();
   }
 
   function triggerSystemRound(){
     roundMode = !roundMode;
-    const roundBox = document.querySelector('.round-box select, select[id*="round"]');
+    const roundBox = document.getElementById('selRound');
     if(roundBox){
-      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
+      roundBox.value = roundMode ? 'thousand' : 'none';
       roundBox.dispatchEvent(new Event('change', { bubbles: true }));
     }
     safeEnhanceTable();
   }
 
-  // 3. تحديث جدول الموبايل بأمان تام (مع إيقاف المراقب مؤقتاً لمنع التجمد)
+  // 3. تحديث جدول الموبايل بأمان تام (بدون حلقة لا نهائية)
   function safeEnhanceTable(){
     if(isUpdating) return;
     const table = document.getElementById('mainTable');
     if(!table) return;
 
     isUpdating = true;
-    if(observer) observer.disconnect(); // إيقاف المراقب أثناء التعديل
+    if(observer) observer.disconnect();
 
     try {
       const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
       const isUsd = currentCur === 'USD';
 
-      table.querySelectorAll('tbody tr:not(.grp-row)').forEach(tr => {
+      table.querySelectorAll('tbody tr:not(.grp-row):not(.sub-row):not(.total-row)').forEach(tr => {
         const tds = Array.from(tr.querySelectorAll('td'));
         if(!tds.length) return;
 
@@ -5036,7 +4787,7 @@ addEventListener('resize',fitSoon);
             pctBadge.className = 'mobile-pct-badge';
             (filmCell.querySelector('.film-name') || filmCell).appendChild(pctBadge);
           }
-          pctBadge.textContent = pct + '%';
+          pctBadge.textContent = 'الحصة: ' + pct + '%';
 
           let colHead = tr.querySelector('.mobile-col-head-row');
           if(!colHead){
@@ -5044,8 +4795,8 @@ addEventListener('resize',fitSoon);
             colHead.className = 'mobile-col-head mobile-col-head-row';
             colHead.innerHTML =
               '<span>البند</span>' +
-              '<span class="col-lbl-right">إجمالي الفيلم</span>' +
-              '<span class="col-lbl-right">حصة الشركة<span class="pct-sub">(' + pct + '%)</span></span>';
+              '<span class="col-lbl-right">قبل الحصة</span>' +
+              '<span class="col-lbl-right">بعد الحصة<span class="pct-sub">(' + pct + '%)</span></span>';
             filmCell.insertAdjacentElement('afterend', colHead);
           } else {
             const pctSub = colHead.querySelector('.pct-sub');
@@ -5053,45 +4804,27 @@ addEventListener('resize',fitSoon);
           }
         }
 
-        // تقسيم كل بند مالي إلى عمودين مع محاذاة الأرقام
+        // إضافة data-label فقط على الخلايا بدون تدمير المحتوى الأصلي
         tds.forEach((td, i) => {
           if(headers[i] && !td.getAttribute('data-label')) {
             td.setAttribute('data-label', headers[i]);
-          }
-          if(td.classList.contains('fin-cell')){
-            if(td.dataset.originalVal === undefined){
-              const raw = parseNum(td.textContent);
-              if(!isNaN(raw)) td.dataset.originalVal = String(raw);
-            }
-            if(td.dataset.originalVal !== undefined){
-              const totalVal = parseFloat(td.dataset.originalVal);
-              const shareVal = totalVal * (pct / 100);
-              td.innerHTML =
-                '<div class="mobile-fin-grid">' +
-                  '<span class="lbl-col">' + (headers[i] || '') + '</span>' +
-                  '<span class="val-col">' + formatVal(totalVal, isUsd, roundMode) + '</span>' +
-                  '<span class="val-col">' + formatVal(shareVal, isUsd, roundMode) + '</span>' +
-                '</div>';
-            }
           }
         });
       });
     } finally {
       isUpdating = false;
-      // إعادة تشغيل المراقب بعد انتهاء التعديل
       if(observer && table){
         observer.observe(table, { childList: true, subtree: false });
       }
     }
   }
 
-  // تشغيل الكود بعد اكتمال تحميل الصفحة
   function boot(){
     initMobileDrawer();
     const tableEl = document.getElementById('mainTable');
     if(tableEl){
       observer = new MutationObserver(() => {
-        if(!isUpdating) setTimeout(safeEnhanceTable, 50);
+        if(!isUpdating) setTimeout(safeEnhanceTable, 80);
       });
       safeEnhanceTable();
     }
