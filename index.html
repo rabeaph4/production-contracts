@@ -28,6 +28,68 @@ body.lang-en{font-family:'Inter',sans-serif;}
 #mobileMenuBtn, #menuBackdrop, .drawer-head { display: none; }
 
 @media (max-width: 768px) {
+  /* ===== ضبط محاذاة الأرقام أسفل بعضها بدقة ثابتة (مثل جدول) ===== */
+#mainTable tbody tr:not(.grp-row) td.fin-cell,
+.mobile-fin-grid,
+.mobile-col-head {
+  display: grid !important;
+  grid-template-columns: minmax(115px, 1.35fr) 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* رأس العمودين أسفل اسم الفيلم */
+.mobile-col-head {
+  padding: 8px 4px 6px !important;
+  margin: 6px 0 4px !important;
+  border-bottom: 2px solid var(--line) !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink-soft) !important;
+}
+.mobile-col-head .col-lbl-right {
+  text-align: right !important;
+  line-height: 1.25;
+}
+.mobile-col-head .pct-sub {
+  display: block;
+  color: var(--gold-dark);
+  font-size: 10px;
+}
+
+/* تثبيت الأرقام تحت بعضها بنفس العرض والاتجاه */
+.mobile-fin-grid .lbl-col {
+  font-weight: 700 !important;
+  color: var(--ink-soft) !important;
+  font-size: 11.5px !important;
+  text-align: start !important;
+  line-height: 1.2 !important;
+}
+.mobile-fin-grid .val-col {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  text-align: right !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  white-space: nowrap !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+}
+
+/* شارة نسبة الحصة بجانب اسم الفيلم */
+.mobile-pct-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--gold-light);
+  color: var(--gold-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
   /* ===== شبكة العمودين الثابتة لضمان محاذاة جميع الأرقام تحت بعضها بدقة ===== */
 .mobile-col-head,
 .mobile-fin-grid {
