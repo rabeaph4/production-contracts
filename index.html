@@ -5003,12 +5003,183 @@ addEventListener('resize',fitSoon);
 }
 </style>
 
+<style>
+@media (max-width: 768px) {
+  #mainTable tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+  #mainTable tbody td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  /* إخفاء شارة النسبة بجانب اسم الفيلم نهائياً */
+  .mobile-pct-badge {
+    display: none !important;
+  }
+
+  /* رأس الأعمدة الأربعة */
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 7px 8px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 6px !important;
+    margin: 6px 0 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    align-items: center !important;
+    direction: ltr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.78 !important;
+  }
+
+  /* عناوين الأقسام */
+  .mobile-sec-title {
+    display: block !important;
+    padding: 4px 8px !important;
+    margin: 8px 0 2px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    border-radius: 5px !important;
+    direction: ltr !important;
+    text-align: left !important;
+  }
+  .mobile-sec-title.rev-title {
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #047857 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+  .mobile-sec-title.cost-title {
+    background: rgba(245, 158, 11, 0.16) !important;
+    color: #b45309 !important;
+    border-left: 3px solid #f59e0b !important;
+  }
+
+  /* صفوف الجدول */
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: ltr !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .mobile-fin-grid.row-rev {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-left: 3px solid rgba(16, 185, 129, 0.45) !important;
+  }
+  .mobile-fin-grid.row-total-rev {
+    background: rgba(16, 185, 129, 0.13) !important;
+    border-left: 3px solid #059669 !important;
+    border-top: 1px solid rgba(16, 185, 129, 0.35) !important;
+    font-weight: 800 !important;
+    margin-bottom: 4px !important;
+  }
+  .mobile-fin-grid.row-cost {
+    background: rgba(245, 158, 11, 0.07) !important;
+    border-left: 3px solid rgba(245, 158, 11, 0.5) !important;
+  }
+  .mobile-fin-grid.row-profit {
+    background: rgba(15, 23, 42, 0.06) !important;
+    border-left: 3px solid #334155 !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.4) !important;
+    margin-top: 6px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid.row-coc {
+    background: rgba(37, 99, 235, 0.09) !important;
+    border-left: 3px solid #2563eb !important;
+    border-radius: 0 0 5px 5px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-right: 4px !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .val-col.is-zero {
+    opacity: 0.45 !important;
+  }
+  .mobile-fin-grid .rem-col { color: #dc2626 !important; }
+  .mobile-fin-grid .rem-col.is-zero { color: inherit !important; opacity: 0.45 !important; }
+  .mobile-fin-grid.row-coc .val-col { color: #1d4ed8 !important; font-weight: 800 !important; }
+
+  /* إخفاء الصفوف غير المطلوبة أسفل Profit */
+  .mobile-hidden-row { display: none !important; }
+
+  /* أزرار التحكم */
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 4px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+}
+</style>
+
 <script>
 (function(){
   let currentCur = 'EGP';
-  let roundMode = false;
+  // 0 = OFF | 1 = Hundred (100) | 2 = Thousand (1K) | 3 = Million (1M)
+  let roundStep = 0;
   let observer = null;
   let isUpdating = false;
+
+  const ROUND_LABELS = ['Round: OFF', 'Round: 100', 'Round: 1K', 'Round: 1M'];
 
   function getUsdRate(){
     const rateInput = document.querySelector('input[id*="rate" i], input[name*="rate" i], #usdRate, #fxRate');
@@ -5024,11 +5195,34 @@ addEventListener('resize',fitSoon);
     return isNaN(n) ? null : n;
   }
 
-  function formatVal(num, isUsd, doRound){
-    if(num == null || isNaN(num)) return '0';
+  // تنسيق الرقم مع تحويل الصفر إلى "-" والتقريب المتدرج (100 / 1K / 1M)
+  function formatVal(num, isUsd, step){
+    if(num == null || isNaN(num) || Math.abs(num) < 0.0001) return '-';
     let val = isUsd ? num / getUsdRate() : num;
-    val = doRound ? Math.round(val / 1000) * 1000 : Math.round(val);
+
+    if(step === 1){
+      val = Math.round(val / 100) * 100;
+    } else if(step === 2){
+      val = Math.round(val / 1000) * 1000;
+    } else if(step === 3){
+      val = Math.round(val / 1000000) * 1000000;
+    } else {
+      val = Math.round(val);
+    }
+
+    if(val === 0) return '-';
     return (isUsd ? '$' : '') + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function valCellHtml(num, isUsd, step, extraClass){
+    const txt = formatVal(num, isUsd, step);
+    const zeroCls = txt === '-' ? ' is-zero' : '';
+    return '<span class="val-col ' + (extraClass || '') + zeroCls + '">' + txt + '</span>';
+  }
+
+  function formatPct(profit, cost){
+    if(!cost || cost <= 0 || isNaN(profit) || profit === 0) return '-';
+    return ((profit / cost) * 100).toFixed(1) + '%';
   }
 
   function initMobileDrawer(){
@@ -5083,14 +5277,21 @@ addEventListener('resize',fitSoon);
     safeEnhanceTable();
   }
 
-  function triggerSystemRound(){
-    roundMode = !roundMode;
-    const roundBox = document.querySelector('#selRound, .round-box select, select[id*="round" i]');
-    if(roundBox){
-      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
-      roundBox.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+  function cycleRounding(){
+    roundStep = (roundStep + 1) % 4;
     safeEnhanceTable();
+  }
+
+  function normalizeLabel(raw){
+    const s = raw.trim();
+    if(/local\s*theat|محل/i.test(s)) return 'Local Theatrical';
+    if(/inter|intl|دول/i.test(s)) return 'International Theatrical';
+    if(/digital|رقم/i.test(s)) return 'Digital';
+    if(/support|grant|دعم/i.test(s)) return 'Support';
+    if(/total\s*rev|إجمالي الإيراد|اجمالي الايراد/i.test(s)) return 'Total Revenues';
+    if(/film\s*profit|profit\s*film|ربح الفيلم|^profit$/i.test(s)) return 'Profit';
+    if(/cash\s*on\s*cash|coc|عائد/i.test(s)) return 'Cash on Cash';
+    return s;
   }
 
   function safeEnhanceTable(){
@@ -5114,6 +5315,10 @@ addEventListener('resize',fitSoon);
         const pct = getCompanyPct(tr);
         const firstCell = tds[0];
 
+        // إزالة أي شارة Share: قديمة إن وُجدت
+        tr.querySelectorAll('.mobile-pct-badge').forEach(el => el.remove());
+
+        // أزرار التحكم (العملة + التقريب المتدرج)
         let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
         if(!ctrlWrap){
           ctrlWrap = document.createElement('div');
@@ -5132,7 +5337,7 @@ addEventListener('resize',fitSoon);
           rndBtn.className = 'mobile-ctrl-btn btn-rnd-toggle';
           rndBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            triggerSystemRound();
+            cycleRounding();
           });
 
           ctrlWrap.appendChild(curBtn);
@@ -5147,20 +5352,12 @@ addEventListener('resize',fitSoon);
           curBtn.classList.toggle('active', isUsd);
         }
         if(rndBtn){
-          rndBtn.textContent = roundMode ? 'Round: ON' : 'Round Numbers';
-          rndBtn.classList.toggle('active', roundMode);
+          rndBtn.textContent = ROUND_LABELS[roundStep];
+          rndBtn.classList.toggle('active', roundStep > 0);
         }
 
         const filmCell = tds.find(td => td.querySelector('.film-name'));
         if(filmCell){
-          let pctBadge = filmCell.querySelector('.mobile-pct-badge');
-          if(!pctBadge){
-            pctBadge = document.createElement('span');
-            pctBadge.className = 'mobile-pct-badge';
-            (filmCell.querySelector('.film-name') || filmCell).appendChild(pctBadge);
-          }
-          pctBadge.textContent = 'Share: ' + pct + '%';
-
           let colHead = tr.querySelector('.mobile-col-head-row');
           if(!colHead){
             colHead = document.createElement('div');
@@ -5174,64 +5371,102 @@ addEventListener('resize',fitSoon);
             '<span class="col-lbl-right">Remaining</span>';
         }
 
+        // حذف عناصر التلخيص المضافة مسبقاً لإعادة بنائها بالترتيب الصحيح
+        tr.querySelectorAll('.mobile-injected-summary').forEach(el => el.remove());
+
         const rowPaid = paidColIdx >= 0 && tds[paidColIdx] ? parseNum(tds[paidColIdx].dataset.rawVal || tds[paidColIdx].textContent) : null;
         const rowRem = remColIdx >= 0 && tds[remColIdx] ? parseNum(tds[remColIdx].dataset.rawVal || tds[remColIdx].textContent) : null;
 
         let addedRevTitle = false;
         let addedCostTitle = false;
+        let totalRevBefore = 0;
+        let totalRevRem = 0;
+        let totalCostBefore = 0;
+        let profitBefore = null;
+        let profitCell = null;
 
         tds.forEach((td, i) => {
           if(td === firstCell || td === filmCell) return;
 
           const rawLabel = (headers[i] || '').trim();
 
-          // حذف Company Share و Company Profit أسفل ربح الفيلم
-          if(/company\s*share|company\s*profit|حصة الشركة|ربح الشركة/i.test(rawLabel)){
+          // حذف Company Share و Company Profit وأي نسبة أسفل Profit
+          if(/company\s*share|company\s*profit|share\s*%|حصة الشركة|ربح الشركة|نسبة الشركة/i.test(rawLabel)){
             td.classList.add('mobile-hidden-row');
             return;
           }
 
-          // تعديل Film Profit / Profit Film إلى Profit فقط
-          let displayLabel = rawLabel;
-          if(/film\s*profit|profit\s*film|ربح الفيلم/i.test(rawLabel)){
-            displayLabel = 'Profit';
-          }
-
-          // تصنيف البند: إيرادات/دعم أم تكلفة/مصروفات
-          const isRev = /revenue|income|grant|support|إيراد|ايراد|دعم|مبيعات|digital|theatrical|local|intl|sales|tv|svod/i.test(rawLabel);
-          const isCost = /cost|expense|budget|fee|تكلف|مصروف|ميزاني|أجر|اجر|ضريب|tax|marketing|p&a|production/i.test(rawLabel);
+          const displayLabel = normalizeLabel(rawLabel);
+          const isTotalRev = displayLabel === 'Total Revenues';
+          const isProfit = displayLabel === 'Profit';
+          const isCoc = displayLabel === 'Cash on Cash';
+          const isRev = !isTotalRev && (/Local Theatrical|International Theatrical|Digital|Support|revenue|income|إيراد|ايراد|مبيعات|sales|tv|svod/i.test(displayLabel));
+          const isCost = !isProfit && !isCoc && (/cost|expense|budget|fee|تكلف|مصروف|ميزاني|أجر|اجر|ضريب|tax|marketing|p&a|production/i.test(rawLabel));
 
           if(td.dataset.rawVal === undefined){
             const origNum = parseNum(td.textContent);
-            if(origNum !== null) td.dataset.rawVal = String(origNum);
+            td.dataset.rawVal = origNum !== null ? String(origNum) : '0';
           }
 
-          if(td.dataset.rawVal !== undefined){
-            const beforeVal = parseFloat(td.dataset.rawVal);
-            const afterVal = beforeVal * (pct / 100);
-            const remVal = rowRem !== null ? rowRem : (rowPaid !== null ? Math.max(0, beforeVal - rowPaid) : beforeVal);
+          const beforeVal = parseFloat(td.dataset.rawVal) || 0;
+          const afterVal = beforeVal * (pct / 100);
+          const remVal = rowRem !== null ? rowRem : (rowPaid !== null ? Math.max(0, beforeVal - rowPaid) : beforeVal);
 
-            let secTitleHtml = '';
-            if(isRev && !addedRevTitle){
-              secTitleHtml = '<div class="mobile-sec-title rev-title">Revenues &amp; Grants</div>';
-              addedRevTitle = true;
-            } else if(isCost && !addedCostTitle){
-              secTitleHtml = '<div class="mobile-sec-title cost-title">Costs &amp; Expenses</div>';
-              addedCostTitle = true;
-            }
-
-            const rowClass = isRev ? 'row-rev' : (isCost ? 'row-cost' : '');
-
-            td.innerHTML =
-              secTitleHtml +
-              '<div class="mobile-fin-grid ' + rowClass + '">' +
-                '<span class="lbl-col">' + displayLabel + '</span>' +
-                '<span class="val-col">' + formatVal(beforeVal, isUsd, roundMode) + '</span>' +
-                '<span class="val-col">' + formatVal(afterVal, isUsd, roundMode) + '</span>' +
-                '<span class="val-col rem-col">' + formatVal(remVal, isUsd, roundMode) + '</span>' +
-              '</div>';
+          if(isRev){
+            totalRevBefore += beforeVal;
+            totalRevRem += remVal;
           }
+          if(isCost) totalCostBefore += beforeVal;
+          if(isProfit){
+            profitBefore = beforeVal;
+            profitCell = td;
+          }
+
+          // إخفاء صف Cash on Cash الأصلي لإعادة وضعه مباشرة أسفل Profit
+          if(isCoc){
+            td.classList.add('mobile-hidden-row');
+            return;
+          }
+
+          let secTitleHtml = '';
+          if((isRev || isTotalRev) && !addedRevTitle){
+            secTitleHtml = '<div class="mobile-sec-title rev-title">Revenues</div>';
+            addedRevTitle = true;
+          } else if(isCost && !addedCostTitle){
+            secTitleHtml = '<div class="mobile-sec-title cost-title">Costs &amp; Expenses</div>';
+            addedCostTitle = true;
+          }
+
+          const rowClass = isTotalRev ? 'row-total-rev' : (isProfit ? 'row-profit' : (isRev ? 'row-rev' : (isCost ? 'row-cost' : '')));
+
+          td.innerHTML =
+            secTitleHtml +
+            '<div class="mobile-fin-grid ' + rowClass + '">' +
+              '<span class="lbl-col">' + displayLabel + '</span>' +
+              valCellHtml(beforeVal, isUsd, roundStep, '') +
+              valCellHtml(afterVal, isUsd, roundStep, '') +
+              valCellHtml(remVal, isUsd, roundStep, 'rem-col') +
+            '</div>';
         });
+
+        // إضافة Cash on Cash مباشرة أسفل Profit (أو في نهاية البطاقة)
+        const finalProfit = profitBefore !== null ? profitBefore : (totalRevBefore - totalCostBefore);
+        const cocBefore = formatPct(finalProfit, totalCostBefore);
+        const cocAfter = formatPct(finalProfit * (pct / 100), totalCostBefore * (pct / 100));
+
+        const cocDiv = document.createElement('div');
+        cocDiv.className = 'mobile-fin-grid row-coc mobile-injected-summary';
+        cocDiv.innerHTML =
+          '<span class="lbl-col">Cash on Cash</span>' +
+          '<span class="val-col' + (cocBefore === '-' ? ' is-zero' : '') + '">' + cocBefore + '</span>' +
+          '<span class="val-col' + (cocAfter === '-' ? ' is-zero' : '') + '">' + cocAfter + '</span>' +
+          '<span class="val-col is-zero">-</span>';
+
+        if(profitCell){
+          profitCell.insertAdjacentElement('afterend', cocDiv);
+        } else {
+          tr.appendChild(cocDiv);
+        }
       });
     } finally {
       isUpdating = false;
