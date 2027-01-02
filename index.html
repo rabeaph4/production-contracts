@@ -5356,17 +5356,35 @@ addEventListener('resize',fitSoon);
     return isNaN(n) ? null : n;
   }
 
+  // حذف الأصفار الزائدة عند التقريب (100 / 1K / 1M) وتحويل الصفر إلى "-"
   function formatVal(num, isUsd, step){
     if(num == null || isNaN(num) || Math.abs(num) < 0.0001) return '-';
     let val = isUsd ? num / getUsdRate() : num;
+    const prefix = isUsd ? '$' : '';
 
-    if(step === 1) val = Math.round(val / 100) * 100;
-    else if(step === 2) val = Math.round(val / 1000) * 1000;
-    else if(step === 3) val = Math.round(val / 1000000) * 1000000;
-    else val = Math.round(val);
+    if(step === 1){
+      // تقريب لأقرب 100 مع حذف الأصفار الزائدة في النهاية (مثل 5,400 -> 5.4K)
+      val = Math.round(val / 100) * 100;
+      if(val === 0) return '-';
+      const k = val / 1000;
+      return prefix + k.toLocaleString('en-US', { maximumFractionDigits: 1 }).replace(/\.0$/, '') + 'K';
+    }
+    if(step === 2){
+      // تقريب لأقرب 1000 وحذف الـ 000 تماماً
+      val = Math.round(val / 1000);
+      if(val === 0) return '-';
+      return prefix + val.toLocaleString('en-US', { maximumFractionDigits: 0 }) + 'K';
+    }
+    if(step === 3){
+      // تقريب لأقرب مليون وحذف الـ 000,000 تماماً
+      val = Math.round(val / 100000) / 10;
+      if(val === 0) return '-';
+      return prefix + val.toLocaleString('en-US', { maximumFractionDigits: 1 }).replace(/\.0$/, '') + 'M';
+    }
 
+    val = Math.round(val);
     if(val === 0) return '-';
-    return (isUsd ? '$' : '') + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return prefix + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
   }
 
   function valCellHtml(num, isUsd, step, extraClass){
@@ -5432,12 +5450,12 @@ addEventListener('resize',fitSoon);
     safeEnhanceTable();
   }
 
-  // تطبيق التقريب على كل الأفلام والجداول بضغطة واحدة
   function cycleRoundingGlobal(){
     roundStep = (roundStep + 1) % 4;
     safeEnhanceTable();
   }
 
+  // توحيد واختصار أسماء البنود الطويلة لتناسب المربع على الموبايل
   function normalizeLabel(raw){
     const s = raw.trim();
     if(/local\s*theat|محل/i.test(s)) return 'Local Theatrical';
@@ -5448,6 +5466,19 @@ addEventListener('resize',fitSoon);
     if(/film\s*profit|profit\s*film|ربح الفيلم|^profit$/i.test(s)) return 'Profit';
     if(/cash\s*on\s*cash|coc|عائد/i.test(s)) return 'Cash on Cash';
     return s;
+  }
+
+  function shortLabel(label){
+    const map = {
+      'International Theatrical': 'Intl. Theat.',
+      'Local Theatrical': 'Local Theat.',
+      'Total Revenues': 'Total Rev.',
+      'Cash on Cash': 'Cash/Cash',
+      'Costs & Expenses': 'Costs'
+    };
+    if(map[label]) return map[label];
+    if(label.length > 14) return label.slice(0, 12).trim() + '…';
+    return label;
   }
 
   function safeEnhanceTable(){
@@ -5471,17 +5502,14 @@ addEventListener('resize',fitSoon);
         const pct = getCompanyPct(tr);
         const firstCell = tds[0];
 
-        // إزالة أي شارة Share: أو عناصر مضافة سابقاً
         tr.querySelectorAll('.mobile-pct-badge, .mobile-injected-summary, .mobile-injected-rev-title').forEach(el => el.remove());
 
-        // إخفاء Details الموجودة أسفل مربع الفيلم
         tr.querySelectorAll('button, a, div, span').forEach(el => {
           if(el.children.length === 0 && /^(details|التفاصيل)$/i.test(el.textContent.trim())){
             el.classList.add('mobile-hidden-row');
           }
         });
 
-        // أزرار التحكم (العملة + التقريب العام لكل الأفلام)
         let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
         if(!ctrlWrap){
           ctrlWrap = document.createElement('div');
@@ -5549,7 +5577,6 @@ addEventListener('resize',fitSoon);
 
           const rawLabel = (headers[i] || '').trim();
 
-          // حذف أي سطر بعد Cash on Cash، وحذف Details و Company Share و Company Profit
           if(
             passedCashOnCash ||
             /^(details|التفاصيل)$/i.test(rawLabel) ||
@@ -5560,6 +5587,7 @@ addEventListener('resize',fitSoon);
           }
 
           const displayLabel = normalizeLabel(rawLabel);
+          const lblShown = shortLabel(displayLabel);
           const isTotalRev = displayLabel === 'Total Revenues';
           const isProfit = displayLabel === 'Profit';
           const isCoc = displayLabel === 'Cash on Cash';
@@ -5588,7 +5616,6 @@ addEventListener('resize',fitSoon);
             return;
           }
 
-          // إضافة عنوان Revenues كسطر منفرد قبل أول بند إيرادات (بدون أي أرقام أمامه)
           if((isRev || isTotalRev) && !addedRevTitle){
             const revTitle = document.createElement('div');
             revTitle.className = 'mobile-sec-title rev-title mobile-injected-rev-title';
@@ -5601,14 +5628,13 @@ addEventListener('resize',fitSoon);
 
           td.innerHTML =
             '<div class="mobile-fin-grid ' + rowClass + '">' +
-              '<span class="lbl-col">' + displayLabel + '</span>' +
+              '<span class="lbl-col" title="' + displayLabel + '">' + lblShown + '</span>' +
               valCellHtml(beforeVal, isUsd, roundStep, '') +
               valCellHtml(afterVal, isUsd, roundStep, '') +
               valCellHtml(remVal, isUsd, roundStep, 'rem-col') +
             '</div>';
         });
 
-        // وضع Cash on Cash مباشرة أسفل Profit كآخر سطر في البطاقة
         const finalProfit = profitBefore !== null ? profitBefore : (totalRevBefore - totalCostBefore);
         const cocBefore = formatPct(finalProfit, totalCostBefore);
         const cocAfter = formatPct(finalProfit * (pct / 100), totalCostBefore * (pct / 100));
@@ -5616,7 +5642,7 @@ addEventListener('resize',fitSoon);
         const cocDiv = document.createElement('div');
         cocDiv.className = 'mobile-fin-grid row-coc mobile-injected-summary';
         cocDiv.innerHTML =
-          '<span class="lbl-col">Cash on Cash</span>' +
+          '<span class="lbl-col" title="Cash on Cash">Cash/Cash</span>' +
           '<span class="val-col' + (cocBefore === '-' ? ' is-zero' : '') + '">' + cocBefore + '</span>' +
           '<span class="val-col' + (cocAfter === '-' ? ' is-zero' : '') + '">' + cocAfter + '</span>' +
           '<span class="val-col is-zero">-</span>';
