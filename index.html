@@ -4853,6 +4853,156 @@ addEventListener('resize',fitSoon);
 }
 </style>
 
+<style>
+@media (max-width: 768px) {
+  /* 1. إخفاء النص العمودي المكرر (::before) */
+  #mainTable tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+  #mainTable tbody td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. رأس الأعمدة الأربعة بنفس العرض بالبكسل */
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 7px 8px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 6px !important;
+    margin: 6px 0 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    align-items: center !important;
+    direction: ltr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.78 !important;
+  }
+
+  /* 3. عناوين الأقسام (الإيرادات والدعم / التكلفة) */
+  .mobile-sec-title {
+    display: block !important;
+    padding: 4px 8px !important;
+    margin: 6px 0 2px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    border-radius: 5px !important;
+    direction: ltr !important;
+    text-align: left !important;
+  }
+  .mobile-sec-title.rev-title {
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #047857 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+  .mobile-sec-title.cost-title {
+    background: rgba(245, 158, 11, 0.16) !important;
+    color: #b45309 !important;
+    border-left: 3px solid #f59e0b !important;
+  }
+
+  /* 4. صفوف الأرقام متراصة + تلوين هادئ ومريح للعين */
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: ltr !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .mobile-fin-grid.row-rev {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-left: 3px solid rgba(16, 185, 129, 0.45) !important;
+  }
+  .mobile-fin-grid.row-cost {
+    background: rgba(245, 158, 11, 0.07) !important;
+    border-left: 3px solid rgba(245, 158, 11, 0.5) !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-right: 4px !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .rem-col { color: #dc2626 !important; }
+
+  /* إخفاء Company Share و Company Profit أسفل ربح الفيلم */
+  .mobile-hidden-row {
+    display: none !important;
+  }
+
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 4px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  .mobile-pct-badge {
+    display: inline-block !important;
+    margin-inline-start: 6px !important;
+    padding: 1px 6px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    background: rgba(37, 99, 235, 0.14) !important;
+    color: #2563eb !important;
+  }
+}
+</style>
+
 <script>
 (function(){
   let currentCur = 'EGP';
@@ -4866,7 +5016,6 @@ addEventListener('resize',fitSoon);
     return (!isNaN(v) && v > 0) ? v : 50;
   }
 
-  // استخراج أول رقم منطقي فقط (يمنع دمج رقمين معاً في رقم عملاق)
   function parseNum(txt){
     if(txt == null) return null;
     const m = String(txt).replace(/،/g, ',').match(/-?\d[\d,]*(?:\.\d+)?/);
@@ -5020,7 +5169,7 @@ addEventListener('resize',fitSoon);
           }
           colHead.innerHTML =
             '<span>Item</span>' +
-            '<span class="col-lbl-right">Before Share</span>' +
+            '<span class="col-lbl-right">Before Share<span class="pct-sub">(100%)</span></span>' +
             '<span class="col-lbl-right">After Share<span class="pct-sub">(' + pct + '%)</span></span>' +
             '<span class="col-lbl-right">Remaining</span>';
         }
@@ -5028,8 +5177,29 @@ addEventListener('resize',fitSoon);
         const rowPaid = paidColIdx >= 0 && tds[paidColIdx] ? parseNum(tds[paidColIdx].dataset.rawVal || tds[paidColIdx].textContent) : null;
         const rowRem = remColIdx >= 0 && tds[remColIdx] ? parseNum(tds[remColIdx].dataset.rawVal || tds[remColIdx].textContent) : null;
 
+        let addedRevTitle = false;
+        let addedCostTitle = false;
+
         tds.forEach((td, i) => {
           if(td === firstCell || td === filmCell) return;
+
+          const rawLabel = (headers[i] || '').trim();
+
+          // حذف Company Share و Company Profit أسفل ربح الفيلم
+          if(/company\s*share|company\s*profit|حصة الشركة|ربح الشركة/i.test(rawLabel)){
+            td.classList.add('mobile-hidden-row');
+            return;
+          }
+
+          // تعديل Film Profit / Profit Film إلى Profit فقط
+          let displayLabel = rawLabel;
+          if(/film\s*profit|profit\s*film|ربح الفيلم/i.test(rawLabel)){
+            displayLabel = 'Profit';
+          }
+
+          // تصنيف البند: إيرادات/دعم أم تكلفة/مصروفات
+          const isRev = /revenue|income|grant|support|إيراد|ايراد|دعم|مبيعات|digital|theatrical|local|intl|sales|tv|svod/i.test(rawLabel);
+          const isCost = /cost|expense|budget|fee|تكلف|مصروف|ميزاني|أجر|اجر|ضريب|tax|marketing|p&a|production/i.test(rawLabel);
 
           if(td.dataset.rawVal === undefined){
             const origNum = parseNum(td.textContent);
@@ -5041,9 +5211,21 @@ addEventListener('resize',fitSoon);
             const afterVal = beforeVal * (pct / 100);
             const remVal = rowRem !== null ? rowRem : (rowPaid !== null ? Math.max(0, beforeVal - rowPaid) : beforeVal);
 
+            let secTitleHtml = '';
+            if(isRev && !addedRevTitle){
+              secTitleHtml = '<div class="mobile-sec-title rev-title">Revenues &amp; Grants</div>';
+              addedRevTitle = true;
+            } else if(isCost && !addedCostTitle){
+              secTitleHtml = '<div class="mobile-sec-title cost-title">Costs &amp; Expenses</div>';
+              addedCostTitle = true;
+            }
+
+            const rowClass = isRev ? 'row-rev' : (isCost ? 'row-cost' : '');
+
             td.innerHTML =
-              '<div class="mobile-fin-grid">' +
-                '<span class="lbl-col">' + (headers[i] || '') + '</span>' +
+              secTitleHtml +
+              '<div class="mobile-fin-grid ' + rowClass + '">' +
+                '<span class="lbl-col">' + displayLabel + '</span>' +
                 '<span class="val-col">' + formatVal(beforeVal, isUsd, roundMode) + '</span>' +
                 '<span class="val-col">' + formatVal(afterVal, isUsd, roundMode) + '</span>' +
                 '<span class="val-col rem-col">' + formatVal(remVal, isUsd, roundMode) + '</span>' +
