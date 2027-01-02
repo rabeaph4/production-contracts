@@ -528,28 +528,102 @@ table.sales tr.pay-row>td{background:#f6f9f8;padding:8px 12px;text-align:start}
 #mainTable.tight tbody td{font-size:11px;padding:5px 2px}
 #mainTable.tight .fin-cell{font-size:11px;padding:2px 2px}
 #mainTable.tight .rem-line{font-size:9.5px;padding:0 2px}
-/* ===== تصميم عصري مطابق للصورة (خاص بشاشات الموبايل) ===== */
-@media (max-width: 768px) {
-  :root {
-    --paper: #f8fafc !important;
-    --surface: #ffffff !important;
-    --line: #e2e8f0 !important;
-    --txt: #0f172a !important;
-    --ink: #0f172a !important;
-    --ink-soft: #64748b !important;
-  }
+/* ===== قائمة جانبية قابلة للإخفاء والإظهار على الموبايل ===== */
+#mobileMenuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 20px;
+  cursor: pointer;
+  flex: none;
+}
 
-  body,
-  html:not([data-theme="dark"]) body {
-    background: #f8fafc !important;
-    color: #0f172a !important;
-    -webkit-font-smoothing: antialiased;
-  }
+#menuBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 998;
+  backdrop-filter: blur(2px);
+}
+#menuBackdrop.show {
+  display: block;
+}
 
-  .app {
-    padding: 12px 10px 80px !important;
-    background: #f8fafc !important;
-  }
+/* تحويل شريط الأزرار إلى قائمة جانبية منزلقة */
+.top-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 270px;
+  max-width: 82vw;
+  background: #ffffff !important;
+  z-index: 999;
+  padding: 18px 14px 30px !important;
+  gap: 8px !important;
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  transform: translateX(105%); /* إخفاء لليمين في اللغة العربية */
+  transition: transform 0.28s cubic-bezier(.32, .72, 0, 1);
+}
+html[dir="ltr"] .top-actions {
+  transform: translateX(-105%); /* إخفاء لليسار في اللغة الإنجليزية */
+}
+.top-actions.drawer-open {
+  transform: translateX(0) !important;
+}
+
+/* رأس القائمة الجانبية */
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 800;
+  font-size: 15px;
+  color: #0f172a;
+}
+#drawerCloseBtn {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* تنسيق الأزرار داخل القائمة الجانبية */
+.top-actions .btn,
+.top-actions select,
+.top-actions .round-box {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  padding: 11px 12px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+}
+
+/* ترتيب الهيدر العلوي ليظهر الزر بجانب الشعار */
+.topbar {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
 
   /* الهيدر العلوي الأبيض النظيف */
   .topbar,
