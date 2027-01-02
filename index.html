@@ -5508,10 +5508,190 @@ addEventListener('resize',fitSoon);
 }
 </style>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <style>
+@media (max-width: 768px) {
+  #mainTable tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+  #mainTable tbody td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  .mobile-pct-badge {
+    display: none !important;
+  }
+
+  /* التاريخ الوحيد أسفل اسم الفيلم مباشرة بخط صغير */
+  .mobile-prod-date {
+    display: block !important;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    margin-top: 2px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.2px !important;
+  }
+
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 7px 8px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 6px !important;
+    margin: 6px 0 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    align-items: center !important;
+    direction: ltr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.78 !important;
+  }
+
+  .mobile-sec-title.rev-title {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 5px 8px !important;
+    margin: 8px 0 2px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    border-radius: 5px !important;
+    direction: ltr !important;
+    text-align: left !important;
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #047857 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: ltr !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .mobile-fin-grid.row-rev {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-left: 3px solid rgba(16, 185, 129, 0.45) !important;
+  }
+  .mobile-fin-grid.row-total-rev {
+    background: rgba(16, 185, 129, 0.13) !important;
+    border-left: 3px solid #059669 !important;
+    border-top: 1px solid rgba(16, 185, 129, 0.35) !important;
+    font-weight: 800 !important;
+    margin-bottom: 4px !important;
+  }
+  .mobile-fin-grid.row-cost {
+    background: rgba(245, 158, 11, 0.07) !important;
+    border-left: 3px solid rgba(245, 158, 11, 0.5) !important;
+  }
+  .mobile-fin-grid.row-profit {
+    background: rgba(15, 23, 42, 0.06) !important;
+    border-left: 3px solid #334155 !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.4) !important;
+    margin-top: 6px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid.row-coc {
+    background: rgba(37, 99, 235, 0.09) !important;
+    border-left: 3px solid #2563eb !important;
+    border-radius: 0 0 5px 5px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-right: 4px !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .val-col.is-zero { opacity: 0.45 !important; }
+  .mobile-fin-grid .rem-col { color: #dc2626 !important; }
+  .mobile-fin-grid .rem-col.is-zero { color: inherit !important; opacity: 0.45 !important; }
+  .mobile-fin-grid.row-coc .val-col { color: #1d4ed8 !important; font-weight: 800 !important; }
+
+  .mobile-hidden-row { display: none !important; }
+
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 4px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+}
+</style>
+
 <script>
 (function(){
   let currentCur = 'EGP';
-  // 0 = OFF | 1 = 100 | 2 = 1K | 3 = 1M (عام لكل الأفلام والجداول)
   let roundStep = 0;
   let observer = null;
   let isUpdating = false;
@@ -5533,7 +5713,6 @@ addEventListener('resize',fitSoon);
     return isNaN(n) ? null : n;
   }
 
-  // استخراج التاريخ فقط بدون أي كلام إضافي
   function extractOnlyDate(text){
     if(!text) return '';
     const s = String(text);
@@ -5541,6 +5720,12 @@ addEventListener('resize',fitSoon);
     if(full) return full[1];
     const year = s.match(/\b(19\d{2}|20\d{2})\b/);
     return year ? year[1] : '';
+  }
+
+  function isPureDateText(text){
+    if(!text) return false;
+    const t = text.trim();
+    return /^(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\/\-]\d{4}|19\d{2}|20\d{2})$/.test(t);
   }
 
   function formatVal(num, isUsd, step){
@@ -5685,7 +5870,7 @@ addEventListener('resize',fitSoon);
         const pct = getCompanyPct(tr);
         const firstCell = tds[0];
 
-        // استخراج تاريخ الإنتاج فقط (قبل إخفاء أي صف)
+        // استخراج التاريخ مرة واحدة قبل إخفاء أي عنصر أعلى الفيلم
         let prodDateText = '';
         if(dateColIdx >= 0 && tds[dateColIdx]){
           prodDateText = extractOnlyDate(tds[dateColIdx].dataset.rawText || tds[dateColIdx].textContent);
@@ -5694,16 +5879,40 @@ addEventListener('resize',fitSoon);
           prodDateText = extractOnlyDate(tr.textContent);
         }
 
-        // إزالة أي عناصر مضافة مسبقاً
+        // إزالة العناصر المضافة سابقاً
         tr.querySelectorAll('.mobile-pct-badge, .mobile-injected-summary, .mobile-injected-rev-title, .mobile-prod-date').forEach(el => el.remove());
 
-        // إخفاء Details و Production D فوق اسم الفيلم
+        // إخفاء Details و Production D وأي عنصر تاريخ أصلي أعلى الفيلم
+        const filmCell = tds.find(td => td.querySelector('.film-name'));
+        const filmNameEl = filmCell ? filmCell.querySelector('.film-name') : null;
+
         tr.querySelectorAll('button, a, div, span, p, small').forEach(el => {
+          if(el === filmNameEl || (filmNameEl && el.contains(filmNameEl))) return;
+          if(el.closest('.mobile-film-controls')) return;
           const txt = el.textContent.trim();
-          if(el.children.length === 0 && (/^(details|التفاصيل)$/i.test(txt) || /production\s*d\b/i.test(txt))){
+          if(
+            el.children.length === 0 && (
+              /^(details|التفاصيل)$/i.test(txt) ||
+              /production\s*d\b/i.test(txt) ||
+              isPureDateText(txt)
+            )
+          ){
             el.classList.add('mobile-hidden-row');
           }
         });
+
+        // إخفاء أي خلية (td) تقع قبل خلية اسم الفيلم وتحتوي على تاريخ فقط
+        if(filmCell){
+          const filmIdx = tds.indexOf(filmCell);
+          tds.forEach((td, idx) => {
+            if(idx < filmIdx && td !== firstCell){
+              const txt = td.textContent.trim();
+              if(isPureDateText(txt) || /production\s*d/i.test(headers[idx] || '')){
+                td.classList.add('mobile-hidden-row');
+              }
+            }
+          });
+        }
 
         // أزرار التحكم (العملة + التقريب العام لكل الأفلام)
         let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
@@ -5743,16 +5952,14 @@ addEventListener('resize',fitSoon);
           rndBtn.classList.toggle('active', roundStep > 0);
         }
 
-        // وضع تاريخ الإنتاج أسفل اسم الفيلم مباشرة بخط صغير وكتاريخ فقط
-        const filmCell = tds.find(td => td.querySelector('.film-name'));
+        // وضع التاريخ الوحيد أسفل اسم الفيلم مباشرة بخط صغير
         if(filmCell){
           if(prodDateText){
             const dateEl = document.createElement('div');
             dateEl.className = 'mobile-prod-date';
             dateEl.textContent = prodDateText;
-            const nameEl = filmCell.querySelector('.film-name');
-            if(nameEl){
-              nameEl.insertAdjacentElement('afterend', dateEl);
+            if(filmNameEl){
+              filmNameEl.insertAdjacentElement('afterend', dateEl);
             } else {
               filmCell.appendChild(dateEl);
             }
