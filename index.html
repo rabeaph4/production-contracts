@@ -4651,7 +4651,6 @@ addEventListener('resize',fitSoon);
 </script>
 <style>
 @media (max-width: 768px) {
-  /* رأس الأعمدة بنفس روح التصميم الأصلي وبمسافات متوازنة */
   .mobile-col-head-row {
     display: grid !important;
     grid-template-columns: minmax(90px, 1.3fr) 74px 74px 74px !important;
@@ -4667,9 +4666,7 @@ addEventListener('resize',fitSoon);
     align-items: center !important;
     direction: ltr !important;
   }
-  .mobile-col-head-row > span:first-child {
-    text-align: left !important;
-  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
   .mobile-col-head-row .col-lbl-right {
     text-align: right !important;
     white-space: nowrap !important;
@@ -4680,8 +4677,6 @@ addEventListener('resize',fitSoon);
     font-weight: 500 !important;
     opacity: 0.75 !important;
   }
-
-  /* تقريب الأرقام ومطابقة نفس عرض أعمدة الرأس بالبكسل */
   .mobile-fin-grid {
     display: grid !important;
     grid-template-columns: minmax(90px, 1.3fr) 74px 74px 74px !important;
@@ -4710,11 +4705,7 @@ addEventListener('resize',fitSoon);
     white-space: nowrap !important;
     letter-spacing: -0.2px !important;
   }
-  .mobile-fin-grid .rem-col {
-    color: #ef4444 !important;
-  }
-
-  /* أزرار التحكم (العملة + التقريب) بنفس حجم ومظهر البطاقة */
+  .mobile-fin-grid .rem-col { color: #ef4444 !important; }
   .mobile-film-controls {
     display: flex !important;
     gap: 6px !important;
@@ -4748,5 +4739,230 @@ addEventListener('resize',fitSoon);
   }
 }
 </style>
+
+<script>
+(function(){
+  let currentCur = 'EGP';
+  let roundMode = false;
+  let observer = null;
+  let isUpdating = false;
+
+  function getUsdRate(){
+    const rateInput = document.querySelector('input[id*="rate" i], input[name*="rate" i], #usdRate, #fxRate');
+    const v = rateInput ? parseFloat(rateInput.value) : NaN;
+    return (!isNaN(v) && v > 0) ? v : 50;
+  }
+
+  function parseNum(txt){
+    if(txt == null) return null;
+    const cleaned = String(txt).replace(/[,،\s]/g, '').replace(/[^\d.\-]/g, '');
+    if(!cleaned || cleaned === '-' || cleaned === '.') return null;
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? null : n;
+  }
+
+  function formatVal(num, isUsd, doRound){
+    if(num == null || isNaN(num)) return '-';
+    let val = isUsd ? num / getUsdRate() : num;
+    val = doRound ? Math.round(val / 1000) * 1000 : Math.round(val);
+    return (isUsd ? '$' : '') + val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function initMobileDrawer(){
+    const topbar = document.querySelector('.topbar');
+    const actions = document.querySelector('.top-actions');
+    if(!topbar || !actions || document.getElementById('mobileMenuBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mobileMenuBtn';
+    btn.setAttribute('aria-label', 'Menu');
+    btn.textContent = '☰';
+    topbar.prepend(btn);
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'menuBackdrop';
+    document.body.appendChild(backdrop);
+
+    const head = document.createElement('div');
+    head.className = 'drawer-head';
+    head.innerHTML = '<span>Menu</span><button type="button" id="drawerCloseBtn">✕</button>';
+    actions.prepend(head);
+
+    const open = () => { actions.classList.add('drawer-open'); backdrop.classList.add('show'); };
+    const close = () => { actions.classList.remove('drawer-open'); backdrop.classList.remove('show'); };
+
+    btn.addEventListener('click', open);
+    backdrop.addEventListener('click', close);
+    head.querySelector('#drawerCloseBtn').addEventListener('click', close);
+    actions.querySelectorAll('button, label.btn').forEach(el => el.addEventListener('click', close));
+  }
+
+  function getCompanyPct(tr){
+    const pctEl = tr.querySelector('.co-pct, .party-chip .ppct, [class*="pct"]');
+    if(pctEl){
+      const m = pctEl.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
+      if(m) return parseFloat(m[1]);
+    }
+    const rowMatch = tr.textContent.match(/(\d+(?:\.\d+)?)\s*%/);
+    return rowMatch ? parseFloat(rowMatch[1]) : 100;
+  }
+
+  function triggerSystemCurrency(cur){
+    currentCur = cur;
+    const curSelect = document.querySelector('#displayCurrency, select[id*="cur" i], select[name*="cur" i]');
+    if(curSelect){
+      const opt = Array.from(curSelect.options).find(o =>
+        cur === 'USD' ? /usd|\$/i.test(o.value + ' ' + o.text) : /egp|ج/i.test(o.value + ' ' + o.text)
+      );
+      if(opt){ curSelect.value = opt.value; curSelect.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    safeEnhanceTable();
+  }
+
+  function triggerSystemRound(){
+    roundMode = !roundMode;
+    const roundBox = document.querySelector('#selRound, .round-box select, select[id*="round" i]');
+    if(roundBox){
+      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
+      roundBox.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    safeEnhanceTable();
+  }
+
+  function safeEnhanceTable(){
+    if(isUpdating) return;
+    const table = document.getElementById('mainTable');
+    if(!table) return;
+
+    isUpdating = true;
+    if(observer) observer.disconnect();
+
+    try {
+      const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
+      const isUsd = currentCur === 'USD';
+      const remColIdx = headers.findIndex(h => /باق|متبق|unpaid|remaining|balance|due/i.test(h));
+      const paidColIdx = headers.findIndex(h => /مدفوع|مسدد|محصل|paid|collected|received/i.test(h));
+
+      table.querySelectorAll('tbody tr:not(.grp-row):not(.sub-row):not(.total-row)').forEach(tr => {
+        const tds = Array.from(tr.querySelectorAll('td'));
+        if(!tds.length) return;
+
+        const pct = getCompanyPct(tr);
+        const firstCell = tds[0];
+
+        let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
+        if(!ctrlWrap){
+          ctrlWrap = document.createElement('div');
+          ctrlWrap.className = 'mobile-film-controls';
+
+          const curBtn = document.createElement('button');
+          curBtn.type = 'button';
+          curBtn.className = 'mobile-ctrl-btn btn-cur-toggle';
+          curBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerSystemCurrency(currentCur === 'USD' ? 'EGP' : 'USD');
+          });
+
+          const rndBtn = document.createElement('button');
+          rndBtn.type = 'button';
+          rndBtn.className = 'mobile-ctrl-btn btn-rnd-toggle';
+          rndBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerSystemRound();
+          });
+
+          ctrlWrap.appendChild(curBtn);
+          ctrlWrap.appendChild(rndBtn);
+          firstCell.appendChild(ctrlWrap);
+        }
+
+        const curBtn = ctrlWrap.querySelector('.btn-cur-toggle');
+        const rndBtn = ctrlWrap.querySelector('.btn-rnd-toggle');
+        if(curBtn){
+          curBtn.textContent = isUsd ? 'Show in EGP' : 'Show in USD';
+          curBtn.classList.toggle('active', isUsd);
+        }
+        if(rndBtn){
+          rndBtn.textContent = roundMode ? 'Round: ON' : 'Round Numbers';
+          rndBtn.classList.toggle('active', roundMode);
+        }
+
+        const filmCell = tds.find(td => td.querySelector('.film-name'));
+        if(filmCell){
+          let pctBadge = filmCell.querySelector('.mobile-pct-badge');
+          if(!pctBadge){
+            pctBadge = document.createElement('span');
+            pctBadge.className = 'mobile-pct-badge';
+            (filmCell.querySelector('.film-name') || filmCell).appendChild(pctBadge);
+          }
+          pctBadge.textContent = 'Share: ' + pct + '%';
+
+          let colHead = tr.querySelector('.mobile-col-head-row');
+          if(!colHead){
+            colHead = document.createElement('div');
+            colHead.className = 'mobile-col-head mobile-col-head-row';
+            filmCell.insertAdjacentElement('afterend', colHead);
+          }
+          colHead.innerHTML =
+            '<span>Item</span>' +
+            '<span class="col-lbl-right">Before Share</span>' +
+            '<span class="col-lbl-right">After Share<span class="pct-sub">(' + pct + '%)</span></span>' +
+            '<span class="col-lbl-right">Remaining</span>';
+        }
+
+        const rowPaid = paidColIdx >= 0 && tds[paidColIdx] ? parseNum(tds[paidColIdx].dataset.rawVal || tds[paidColIdx].textContent) : null;
+        const rowRem = remColIdx >= 0 && tds[remColIdx] ? parseNum(tds[remColIdx].dataset.rawVal || tds[remColIdx].textContent) : null;
+
+        tds.forEach((td, i) => {
+          if(td === firstCell || td === filmCell) return;
+          if(headers[i] && !td.getAttribute('data-label')) td.setAttribute('data-label', headers[i]);
+
+          if(td.dataset.rawVal === undefined){
+            const origNum = parseNum(td.textContent);
+            if(origNum !== null) td.dataset.rawVal = String(origNum);
+          }
+
+          if(td.dataset.rawVal !== undefined){
+            const beforeVal = parseFloat(td.dataset.rawVal);
+            const afterVal = beforeVal * (pct / 100);
+            const remVal = rowRem !== null ? rowRem : (rowPaid !== null ? Math.max(0, beforeVal - rowPaid) : beforeVal);
+
+            td.innerHTML =
+              '<div class="mobile-fin-grid">' +
+                '<span class="lbl-col">' + (headers[i] || '') + '</span>' +
+                '<span class="val-col">' + formatVal(beforeVal, isUsd, roundMode) + '</span>' +
+                '<span class="val-col">' + formatVal(afterVal, isUsd, roundMode) + '</span>' +
+                '<span class="val-col rem-col">' + formatVal(remVal, isUsd, roundMode) + '</span>' +
+              '</div>';
+          }
+        });
+      });
+    } finally {
+      isUpdating = false;
+      if(observer && table){
+        observer.observe(table, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  function boot(){
+    initMobileDrawer();
+    const tableEl = document.getElementById('mainTable');
+    if(tableEl){
+      observer = new MutationObserver(() => {
+        if(!isUpdating) setTimeout(safeEnhanceTable, 80);
+      });
+      safeEnhanceTable();
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
