@@ -5334,7 +5334,181 @@ addEventListener('resize',fitSoon);
 
 
 
-  <script>
+
+
+  <style>
+@media (max-width: 768px) {
+  #mainTable tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+  #mainTable tbody td {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    overflow: hidden !important;
+  }
+
+  /* إخفاء شارة النسبة بجانب اسم الفيلم */
+  .mobile-pct-badge {
+    display: none !important;
+  }
+
+  /* تاريخ الإنتاج أسفل اسم الفيلم بخط صغير */
+  .mobile-prod-date {
+    display: block !important;
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    margin-top: 2px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.2px !important;
+  }
+
+  /* رأس الأعمدة الأربعة */
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 7px 8px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 6px !important;
+    margin: 6px 0 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    align-items: center !important;
+    direction: ltr !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-col-head-row > span:first-child { text-align: left !important; }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.78 !important;
+  }
+
+  /* عنوان Revenues كسطر منفرد بدون أي أرقام أمامه */
+  .mobile-sec-title.rev-title {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 5px 8px !important;
+    margin: 8px 0 2px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    border-radius: 5px !important;
+    direction: ltr !important;
+    text-align: left !important;
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #047857 !important;
+    border-left: 3px solid #10b981 !important;
+  }
+
+  /* صفوف الجدول */
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    direction: ltr !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .mobile-fin-grid.row-rev {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-left: 3px solid rgba(16, 185, 129, 0.45) !important;
+  }
+  .mobile-fin-grid.row-total-rev {
+    background: rgba(16, 185, 129, 0.13) !important;
+    border-left: 3px solid #059669 !important;
+    border-top: 1px solid rgba(16, 185, 129, 0.35) !important;
+    font-weight: 800 !important;
+    margin-bottom: 4px !important;
+  }
+  .mobile-fin-grid.row-cost {
+    background: rgba(245, 158, 11, 0.07) !important;
+    border-left: 3px solid rgba(245, 158, 11, 0.5) !important;
+  }
+  .mobile-fin-grid.row-profit {
+    background: rgba(15, 23, 42, 0.06) !important;
+    border-left: 3px solid #334155 !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.4) !important;
+    margin-top: 6px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid.row-coc {
+    background: rgba(37, 99, 235, 0.09) !important;
+    border-left: 3px solid #2563eb !important;
+    border-radius: 0 0 5px 5px !important;
+    font-weight: 800 !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding-right: 4px !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .val-col.is-zero { opacity: 0.45 !important; }
+  .mobile-fin-grid .rem-col { color: #dc2626 !important; }
+  .mobile-fin-grid .rem-col.is-zero { color: inherit !important; opacity: 0.45 !important; }
+  .mobile-fin-grid.row-coc .val-col { color: #1d4ed8 !important; font-weight: 800 !important; }
+
+  /* إخفاء الصفوف غير المطلوبة */
+  .mobile-hidden-row { display: none !important; }
+
+  /* أزرار التحكم */
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 4px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+}
+</style>
+
+<script>
 (function(){
   let currentCur = 'EGP';
   // 0 = OFF | 1 = 100 | 2 = 1K | 3 = 1M (عام لكل الأفلام والجداول)
@@ -5357,6 +5531,16 @@ addEventListener('resize',fitSoon);
     if(!m) return null;
     const n = parseFloat(m[0].replace(/,/g, ''));
     return isNaN(n) ? null : n;
+  }
+
+  // استخراج التاريخ فقط بدون أي كلام إضافي
+  function extractOnlyDate(text){
+    if(!text) return '';
+    const s = String(text);
+    const full = s.match(/\b(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\/\-]\d{4})\b/);
+    if(full) return full[1];
+    const year = s.match(/\b(19\d{2}|20\d{2})\b/);
+    return year ? year[1] : '';
   }
 
   function formatVal(num, isUsd, step){
@@ -5492,6 +5676,7 @@ addEventListener('resize',fitSoon);
       const isUsd = currentCur === 'USD';
       const remColIdx = headers.findIndex(h => /باق|متبق|unpaid|remaining|balance|due/i.test(h));
       const paidColIdx = headers.findIndex(h => /مدفوع|مسدد|محصل|paid|collected|received/i.test(h));
+      const dateColIdx = headers.findIndex(h => /production\s*d|date|تاريخ|سنة|year/i.test(h));
 
       table.querySelectorAll('tbody tr:not(.grp-row):not(.sub-row):not(.total-row)').forEach(tr => {
         const tds = Array.from(tr.querySelectorAll('td'));
@@ -5500,10 +5685,19 @@ addEventListener('resize',fitSoon);
         const pct = getCompanyPct(tr);
         const firstCell = tds[0];
 
-        // إزالة أي عناصر مضافة مسبقاً لإعادة بنائها بشكل نظيف
-        tr.querySelectorAll('.mobile-pct-badge, .mobile-injected-summary, .mobile-injected-rev-title').forEach(el => el.remove());
+        // استخراج تاريخ الإنتاج فقط (قبل إخفاء أي صف)
+        let prodDateText = '';
+        if(dateColIdx >= 0 && tds[dateColIdx]){
+          prodDateText = extractOnlyDate(tds[dateColIdx].dataset.rawText || tds[dateColIdx].textContent);
+        }
+        if(!prodDateText){
+          prodDateText = extractOnlyDate(tr.textContent);
+        }
 
-        // 1. حذف السطر الموجود أعلى اسم الفيلم (Production D) وحذف Details
+        // إزالة أي عناصر مضافة مسبقاً
+        tr.querySelectorAll('.mobile-pct-badge, .mobile-injected-summary, .mobile-injected-rev-title, .mobile-prod-date').forEach(el => el.remove());
+
+        // إخفاء Details و Production D فوق اسم الفيلم
         tr.querySelectorAll('button, a, div, span, p, small').forEach(el => {
           const txt = el.textContent.trim();
           if(el.children.length === 0 && (/^(details|التفاصيل)$/i.test(txt) || /production\s*d\b/i.test(txt))){
@@ -5549,8 +5743,21 @@ addEventListener('resize',fitSoon);
           rndBtn.classList.toggle('active', roundStep > 0);
         }
 
+        // وضع تاريخ الإنتاج أسفل اسم الفيلم مباشرة بخط صغير وكتاريخ فقط
         const filmCell = tds.find(td => td.querySelector('.film-name'));
         if(filmCell){
+          if(prodDateText){
+            const dateEl = document.createElement('div');
+            dateEl.className = 'mobile-prod-date';
+            dateEl.textContent = prodDateText;
+            const nameEl = filmCell.querySelector('.film-name');
+            if(nameEl){
+              nameEl.insertAdjacentElement('afterend', dateEl);
+            } else {
+              filmCell.appendChild(dateEl);
+            }
+          }
+
           let colHead = tr.querySelector('.mobile-col-head-row');
           if(!colHead){
             colHead = document.createElement('div');
@@ -5579,9 +5786,13 @@ addEventListener('resize',fitSoon);
 
           const rawLabel = (headers[i] || '').trim();
 
-          // إخفاء أي سطر يطابق Production D أو Details أو Company Share/Profit أو أي سطر بعد Cash on Cash
+          if(i === dateColIdx && td.dataset.rawText === undefined){
+            td.dataset.rawText = td.textContent.trim();
+          }
+
           if(
             passedCashOnCash ||
+            i === dateColIdx ||
             /production\s*d\b/i.test(rawLabel) ||
             /^(details|التفاصيل)$/i.test(rawLabel) ||
             /company\s*share|company\s*profit|share\s*%|حصة الشركة|ربح الشركة|نسبة الشركة/i.test(rawLabel)
@@ -5598,11 +5809,7 @@ addEventListener('resize',fitSoon);
           const isRev = !isTotalRev && (/Local Theatrical|International Theatrical|Digital|Support|revenue|income|إيراد|ايراد|مبيعات|sales|tv|svod/i.test(displayLabel));
           const isCost = !isProfit && !isCoc && (/cost|expense|budget|fee|تكلف|مصروف|ميزاني|أجر|اجر|ضريب|tax|marketing|p&a|production/i.test(rawLabel));
 
-          // 2. التقاط الرقم الأصلي بدقة في كل مرة لا يكون قد أُعيد بناؤه فيها (لضمان عمل التقريب على الإيراد المسرحي والدعم والتكلفة)
-          if(!td.querySelector('.mobile-fin-grid')){
-            const origNum = parseNum(td.textContent);
-            td.dataset.rawVal = origNum !== null ? String(origNum) : '0';
-          } else if(td.dataset.rawVal === undefined){
+          if(!td.querySelector('.mobile-fin-grid') || td.dataset.rawVal === undefined){
             const origNum = parseNum(td.textContent);
             td.dataset.rawVal = origNum !== null ? String(origNum) : '0';
           }
@@ -5644,7 +5851,6 @@ addEventListener('resize',fitSoon);
             '</div>';
         });
 
-        // وضع Cash on Cash مباشرة أسفل Profit
         const finalProfit = profitBefore !== null ? profitBefore : (totalRevBefore - totalCostBefore);
         const cocBefore = formatPct(finalProfit, totalCostBefore);
         const cocAfter = formatPct(finalProfit * (pct / 100), totalCostBefore * (pct / 100));
@@ -5659,7 +5865,6 @@ addEventListener('resize',fitSoon);
 
         if(profitCell){
           profitCell.insertAdjacentElement('afterend', cocDiv);
-          // 3. حذف/إخفاء كل السطور التي تلي Cash on Cash بعد Profit
           let nextEl = cocDiv.nextElementSibling;
           while(nextEl){
             nextEl.classList.add('mobile-hidden-row');
