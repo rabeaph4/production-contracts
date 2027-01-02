@@ -4649,12 +4649,132 @@ addEventListener('resize',fitSoon);
   fit();
 })();
 </script>
- <script>
+<style>
+@media (max-width: 768px) {
+  /* رأس الأعمدة باللغة الإنجليزية مع محاذاة متوازية */
+  .mobile-col-head-row {
+    display: grid !important;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border-radius: 8px !important;
+    margin: 8px 0 6px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    align-items: center !important;
+    text-align: left !important;
+    direction: ltr !important;
+  }
+  .mobile-col-head-row .col-lbl-right {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+  .mobile-col-head-row .pct-sub {
+    display: block !important;
+    font-size: 9px !important;
+    font-weight: 500 !important;
+    opacity: 0.8 !important;
+  }
+
+  /* صفوف الأرقام الأربعة متوازية تماماً وأسفل بعضها */
+  .mobile-fin-grid {
+    display: grid !important;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr !important;
+    gap: 6px !important;
+    align-items: center !important;
+    width: 100% !important;
+    direction: ltr !important;
+  }
+  .mobile-fin-grid .lbl-col {
+    text-align: left !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mobile-fin-grid .val-col {
+    text-align: right !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+  }
+  .mobile-fin-grid .rem-col {
+    color: #ef4444 !important;
+  }
+
+  /* أزرار التحكم (العملة + التقريب) */
+  .mobile-film-controls {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .mobile-ctrl-btn {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(148, 163, 184, 0.4) !important;
+    background: transparent !important;
+    cursor: pointer !important;
+  }
+  .mobile-ctrl-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  .mobile-pct-badge {
+    display: inline-block !important;
+    margin-inline-start: 6px !important;
+    padding: 2px 7px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    background: rgba(37, 99, 235, 0.14) !important;
+    color: #2563eb !important;
+  }
+}
+</style>
+
+<script>
 (function(){
   let currentCur = 'EGP';
   let roundMode = false;
   let observer = null;
   let isUpdating = false;
+
+  // سعر الصرف الافتراضي (يُحدّث تلقائياً إذا وُجد حقل سعر الصرف في النظام)
+  function getUsdRate(){
+    const rateInput = document.querySelector('input[id*="rate" i], input[name*="rate" i], #usdRate, #fxRate');
+    const v = rateInput ? parseFloat(rateInput.value) : NaN;
+    return (!isNaN(v) && v > 0) ? v : 50;
+  }
+
+  // استخراج الرقم الصافي من النص
+  function parseNum(txt){
+    if(txt == null) return null;
+    const cleaned = String(txt).replace(/[,،\s]/g, '').replace(/[^\d.\-]/g, '');
+    if(!cleaned || cleaned === '-' || cleaned === '.') return null;
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? null : n;
+  }
+
+  // تنسيق الرقم حسب العملة والتقريب
+  function formatVal(num, isUsd, doRound){
+    if(num == null || isNaN(num)) return '-';
+    let val = num;
+    if(isUsd) val = val / getUsdRate();
+    if(doRound){
+      val = Math.round(val / 1000) * 1000;
+    } else {
+      val = Math.round(val);
+    }
+    const formatted = val.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return (isUsd ? '$' : '') + formatted;
+  }
 
   // 1. القائمة الجانبية (Drawer) على الموبايل
   function initMobileDrawer(){
@@ -4665,7 +4785,7 @@ addEventListener('resize',fitSoon);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'mobileMenuBtn';
-    btn.setAttribute('aria-label', 'القائمة');
+    btn.setAttribute('aria-label', 'Menu');
     btn.textContent = '☰';
     topbar.prepend(btn);
 
@@ -4675,7 +4795,7 @@ addEventListener('resize',fitSoon);
 
     const head = document.createElement('div');
     head.className = 'drawer-head';
-    head.innerHTML = '<span>القائمة</span><button type="button" id="drawerCloseBtn">✕</button>';
+    head.innerHTML = '<span>Menu</span><button type="button" id="drawerCloseBtn">✕</button>';
     actions.prepend(head);
 
     const open = () => { actions.classList.add('drawer-open'); backdrop.classList.add('show'); };
@@ -4689,7 +4809,7 @@ addEventListener('resize',fitSoon);
     });
   }
 
-  // 2. دوال مساعدة
+  // 2. قراءة نسبة حصة الفيلم
   function getCompanyPct(tr){
     const pctEl = tr.querySelector('.co-pct, .party-chip .ppct, [class*="pct"]');
     if(pctEl){
@@ -4700,27 +4820,33 @@ addEventListener('resize',fitSoon);
     return rowMatch ? parseFloat(rowMatch[1]) : 100;
   }
 
+  // 3. تفعيل أزرار العملة والتقريب (مباشرة + ربط بالنظام إن وُجد)
   function triggerSystemCurrency(cur){
     currentCur = cur;
-    const curSelect = document.getElementById('displayCurrency');
+    const curSelect = document.querySelector('#displayCurrency, select[id*="cur" i], select[name*="cur" i]');
     if(curSelect){
-      curSelect.value = cur;
-      curSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      const opt = Array.from(curSelect.options).find(o =>
+        cur === 'USD' ? /usd|\$/i.test(o.value + ' ' + o.text) : /egp|ج/i.test(o.value + ' ' + o.text)
+      );
+      if(opt){
+        curSelect.value = opt.value;
+        curSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
     safeEnhanceTable();
   }
 
   function triggerSystemRound(){
     roundMode = !roundMode;
-    const roundBox = document.getElementById('selRound');
+    const roundBox = document.querySelector('#selRound, .round-box select, select[id*="round" i]');
     if(roundBox){
-      roundBox.value = roundMode ? 'thousand' : 'none';
+      roundBox.selectedIndex = roundMode ? (roundBox.options.length > 1 ? 1 : 0) : 0;
       roundBox.dispatchEvent(new Event('change', { bubbles: true }));
     }
     safeEnhanceTable();
   }
 
-  // 3. تحديث جدول الموبايل بأمان تام (بدون حلقة لا نهائية)
+  // 4. تحديث جدول الموبايل بالأعمدة الثلاثة والمحاذاة المتوازية
   function safeEnhanceTable(){
     if(isUpdating) return;
     const table = document.getElementById('mainTable');
@@ -4733,13 +4859,17 @@ addEventListener('resize',fitSoon);
       const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
       const isUsd = currentCur === 'USD';
 
+      // البحث عن عمود المتبقي/غير المحصل/غير المسدد إن وُجد في رأس الجدول
+      const remColIdx = headers.findIndex(h => /باق|متبق|unpaid|remaining|balance|due/i.test(h));
+      const paidColIdx = headers.findIndex(h => /مدفوع|مسدد|محصل|paid|collected|received/i.test(h));
+
       table.querySelectorAll('tbody tr:not(.grp-row):not(.sub-row):not(.total-row)').forEach(tr => {
         const tds = Array.from(tr.querySelectorAll('td'));
         if(!tds.length) return;
 
         const pct = getCompanyPct(tr);
 
-        // أزرار Show in USD/EGP + تقريب الأرقام
+        // أزرار Show in USD/EGP + Round Numbers
         const firstCell = tds[0];
         let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
         if(!ctrlWrap){
@@ -4774,11 +4904,11 @@ addEventListener('resize',fitSoon);
           curBtn.classList.toggle('active', isUsd);
         }
         if(rndBtn){
-          rndBtn.textContent = roundMode ? 'تقريب: مفعّل' : 'تقريب الأرقام';
+          rndBtn.textContent = roundMode ? 'Round: ON' : 'Round Numbers';
           rndBtn.classList.toggle('active', roundMode);
         }
 
-        // شارة النسبة بجانب اسم الفيلم + رأس العمودين
+        // شارة النسبة بجانب اسم الفيلم + رأس الأعمدة بالإنجليزية
         const filmCell = tds.find(td => td.querySelector('.film-name'));
         if(filmCell){
           let pctBadge = filmCell.querySelector('.mobile-pct-badge');
@@ -4787,27 +4917,57 @@ addEventListener('resize',fitSoon);
             pctBadge.className = 'mobile-pct-badge';
             (filmCell.querySelector('.film-name') || filmCell).appendChild(pctBadge);
           }
-          pctBadge.textContent = 'الحصة: ' + pct + '%';
+          pctBadge.textContent = 'Share: ' + pct + '%';
 
           let colHead = tr.querySelector('.mobile-col-head-row');
           if(!colHead){
             colHead = document.createElement('div');
             colHead.className = 'mobile-col-head mobile-col-head-row';
-            colHead.innerHTML =
-              '<span>البند</span>' +
-              '<span class="col-lbl-right">قبل الحصة</span>' +
-              '<span class="col-lbl-right">بعد الحصة<span class="pct-sub">(' + pct + '%)</span></span>';
             filmCell.insertAdjacentElement('afterend', colHead);
-          } else {
-            const pctSub = colHead.querySelector('.pct-sub');
-            if(pctSub) pctSub.textContent = '(' + pct + '%)';
           }
+          colHead.innerHTML =
+            '<span>Item</span>' +
+            '<span class="col-lbl-right">Before Share</span>' +
+            '<span class="col-lbl-right">After Share<span class="pct-sub">(' + pct + '%)</span></span>' +
+            '<span class="col-lbl-right">Remaining</span>';
         }
 
-        // إضافة data-label فقط على الخلايا بدون تدمير المحتوى الأصلي
+        // قراءة قيمة المدفوع/المتبقّي على مستوى الصف
+        const rowPaid = paidColIdx >= 0 && tds[paidColIdx] ? parseNum(tds[paidColIdx].dataset.rawVal || tds[paidColIdx].textContent) : null;
+        const rowRem = remColIdx >= 0 && tds[remColIdx] ? parseNum(tds[remColIdx].dataset.rawVal || tds[remColIdx].textContent) : null;
+
+        // بناء صفوف الأرقام الأربعة متوازية تماماً
         tds.forEach((td, i) => {
+          if(td === firstCell || td === filmCell) return;
           if(headers[i] && !td.getAttribute('data-label')) {
             td.setAttribute('data-label', headers[i]);
+          }
+
+          // حفظ الرقم الأصلي مرة واحدة فقط حتى لا يتراكم التحويل/التقريب
+          if(td.dataset.rawVal === undefined){
+            const origNum = parseNum(td.textContent);
+            if(origNum !== null) td.dataset.rawVal = String(origNum);
+          }
+
+          if(td.dataset.rawVal !== undefined){
+            const beforeVal = parseFloat(td.dataset.rawVal);
+            const afterVal = beforeVal * (pct / 100);
+            let remVal = 0;
+            if(rowRem !== null){
+              remVal = rowRem;
+            } else if(rowPaid !== null){
+              remVal = Math.max(0, beforeVal - rowPaid);
+            } else {
+              remVal = beforeVal; // يظهر كمتبقٍ إذا لم يُسجّل سداد
+            }
+
+            td.innerHTML =
+              '<div class="mobile-fin-grid">' +
+                '<span class="lbl-col">' + (headers[i] || '') + '</span>' +
+                '<span class="val-col">' + formatVal(beforeVal, isUsd, roundMode) + '</span>' +
+                '<span class="val-col">' + formatVal(afterVal, isUsd, roundMode) + '</span>' +
+                '<span class="val-col rem-col">' + formatVal(remVal, isUsd, roundMode) + '</span>' +
+              '</div>';
           }
         });
       });
