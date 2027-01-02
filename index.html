@@ -528,32 +528,238 @@ table.sales tr.pay-row>td{background:#f6f9f8;padding:8px 12px;text-align:start}
 #mainTable.tight tbody td{font-size:11px;padding:5px 2px}
 #mainTable.tight .fin-cell{font-size:11px;padding:2px 2px}
 #mainTable.tight .rem-line{font-size:9.5px;padding:0 2px}
-/* ===== تنسيق متجاوب لشاشات الهاتف ===== */
-@media (max-width: 768px) {/* ===== تنسيق شاشة الهاتف فقط مع الحفاظ على الألوان والحركات الأصلية ===== */
+/* ===== تصميم عصري مطابق للصورة (خاص بشاشات الموبايل) ===== */
 @media (max-width: 768px) {
-  .app {
-    padding: 12px 10px 80px !important;
+  :root {
+    --paper: #f8fafc !important;
+    --surface: #ffffff !important;
+    --line: #e2e8f0 !important;
+    --txt: #0f172a !important;
+    --ink: #0f172a !important;
+    --ink-soft: #64748b !important;
   }
 
-  /* ترتيب الهيدر العلوي بدون تغيير ألوانه */
-  .topbar {
+  body,
+  html:not([data-theme="dark"]) body {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    padding: 12px 10px 80px !important;
+    background: #f8fafc !important;
+  }
+
+  /* الهيدر العلوي الأبيض النظيف */
+  .topbar,
+  html:not([data-theme="dark"]) .topbar {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 14px 12px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     flex-direction: column;
     align-items: stretch !important;
     gap: 12px;
-    padding: 14px 12px !important;
-    margin-bottom: 14px !important;
-    border-radius: 14px !important;
   }
   .brand {
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .brand-mark {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .brand h1,
+  html:not([data-theme="dark"]) .topbar h1 {
+    font-size: 16px !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+  .brand p,
+  html:not([data-theme="dark"]) .topbar p {
+    font-size: 11px !important;
+    color: #64748b !important;
+  }
+
+  /* أزرار التحكم العلوية */
+  .top-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .top-actions .btn,
+  .top-actions select,
+  .top-actions .round-box,
+  html:not([data-theme="dark"]) .topbar .btn {
+    width: 100%;
     justify-content: center;
-    text-align: center;
-  }
-  .brand h1 {
-    font-size: 17px !important;
-  }
-  .brand p {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 8px 6px !important;
     font-size: 11.5px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
   }
+  /* الزر الأساسي الداكن مثل + New Film / Contract في الصورة */
+  #btnAddFilm,
+  html:not([data-theme="dark"]) #btnAddFilm {
+    grid-column: 1 / -1;
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+    padding: 11px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+  }
+
+  /* بطاقات الإجماليات (KPI Cards) البيضاء */
+  .summary {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px !important;
+  }
+  .summary .stat,
+  html:not([data-theme="dark"]) .summary .stat {
+    min-width: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 14px 12px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+    text-align: start !important;
+  }
+  .summary .stat .lbl {
+    font-size: 11px !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+  }
+  .summary .stat .num {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+  }
+  .summary .stat.profit .num {
+    color: #059669 !important;
+  }
+  .summary .stat.due .num {
+    color: #e11d48 !important;
+  }
+  .summary .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* شريط البحث والتبويبات (Tabs) */
+  .main-tools {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+    margin-bottom: 12px !important;
+  }
+  .main-tools input[type=search] {
+    width: 100%;
+    min-width: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+    color: #0f172a !important;
+  }
+  .status-tabs {
+    display: flex !important;
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    justify-content: space-between;
+  }
+  .status-tab {
+    flex: 1;
+    text-align: center;
+    border: none !important;
+    background: transparent !important;
+    color: #64748b !important;
+    border-radius: 9px !important;
+    padding: 7px 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+  }
+  .status-tab.on {
+    background: #ffffff !important;
+    color: #2563eb !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  /* بطاقة الجدول البيضاء */
+  .board,
+  html:not([data-theme="dark"]) .board {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+    overflow: hidden !important;
+  }
+  .board-scroll {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #mainTable thead th,
+  html:not([data-theme="dark"]) #mainTable thead th {
+    background: #f8fafc !important;
+    color: #64748b !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-inline-start: none !important;
+    box-shadow: none !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 12px 8px !important;
+  }
+  #mainTable tbody td,
+  html:not([data-theme="dark"]) #mainTable tbody td {
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-inline-start: none !important;
+    padding: 12px 8px !important;
+    font-size: 12px !important;
+    color: #0f172a !important;
+  }
+  #mainTable .poster-thumb {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 46px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    object-fit: cover !important;
+    padding: 0 !important;
+    margin-inline-end: 8px !important;
+  }
+  #mainTable tr.grp-row td,
+  html:not([data-theme="dark"]) #mainTable tr.grp-row td {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border-inline-start: none !important;
+    font-size: 12.5px !important;
+    padding: 9px 12px !important;
+  }
+  #mainTable tr.sub-row td,
+  #mainTable tr.total-row td {
+    background: #f1f5f9 !important;
+    border-top: 1px solid #cbd5e1 !important;
+  }
+}
 
   /* توزيع الأزرار العلوية في صفين مريحين للمس */
   .top-actions {
