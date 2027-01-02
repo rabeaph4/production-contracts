@@ -5332,10 +5332,12 @@ addEventListener('resize',fitSoon);
 }
 </style>
 
-<script>
+
+
+  <script>
 (function(){
   let currentCur = 'EGP';
-  // 0 = OFF | 1 = 100 | 2 = 1K | 3 = 1M  (عام لكل الأفلام والجداول)
+  // 0 = OFF | 1 = 100 | 2 = 1K | 3 = 1M (عام لكل الأفلام والجداول)
   let roundStep = 0;
   let observer = null;
   let isUpdating = false;
@@ -5350,33 +5352,30 @@ addEventListener('resize',fitSoon);
 
   function parseNum(txt){
     if(txt == null) return null;
-    const m = String(txt).replace(/،/g, ',').match(/-?\d[\d,]*(?:\.\d+)?/);
+    const cleaned = String(txt).replace(/،/g, ',').replace(/\s+/g, ' ');
+    const m = cleaned.match(/-?\d[\d,]*(?:\.\d+)?/);
     if(!m) return null;
     const n = parseFloat(m[0].replace(/,/g, ''));
     return isNaN(n) ? null : n;
   }
 
-  // حذف الأصفار الزائدة عند التقريب (100 / 1K / 1M) وتحويل الصفر إلى "-"
   function formatVal(num, isUsd, step){
     if(num == null || isNaN(num) || Math.abs(num) < 0.0001) return '-';
     let val = isUsd ? num / getUsdRate() : num;
     const prefix = isUsd ? '$' : '';
 
     if(step === 1){
-      // تقريب لأقرب 100 مع حذف الأصفار الزائدة في النهاية (مثل 5,400 -> 5.4K)
       val = Math.round(val / 100) * 100;
       if(val === 0) return '-';
       const k = val / 1000;
       return prefix + k.toLocaleString('en-US', { maximumFractionDigits: 1 }).replace(/\.0$/, '') + 'K';
     }
     if(step === 2){
-      // تقريب لأقرب 1000 وحذف الـ 000 تماماً
       val = Math.round(val / 1000);
       if(val === 0) return '-';
       return prefix + val.toLocaleString('en-US', { maximumFractionDigits: 0 }) + 'K';
     }
     if(step === 3){
-      // تقريب لأقرب مليون وحذف الـ 000,000 تماماً
       val = Math.round(val / 100000) / 10;
       if(val === 0) return '-';
       return prefix + val.toLocaleString('en-US', { maximumFractionDigits: 1 }).replace(/\.0$/, '') + 'M';
@@ -5455,7 +5454,6 @@ addEventListener('resize',fitSoon);
     safeEnhanceTable();
   }
 
-  // توحيد واختصار أسماء البنود الطويلة لتناسب المربع على الموبايل
   function normalizeLabel(raw){
     const s = raw.trim();
     if(/local\s*theat|محل/i.test(s)) return 'Local Theatrical';
@@ -5502,14 +5500,18 @@ addEventListener('resize',fitSoon);
         const pct = getCompanyPct(tr);
         const firstCell = tds[0];
 
+        // إزالة أي عناصر مضافة مسبقاً لإعادة بنائها بشكل نظيف
         tr.querySelectorAll('.mobile-pct-badge, .mobile-injected-summary, .mobile-injected-rev-title').forEach(el => el.remove());
 
-        tr.querySelectorAll('button, a, div, span').forEach(el => {
-          if(el.children.length === 0 && /^(details|التفاصيل)$/i.test(el.textContent.trim())){
+        // 1. حذف السطر الموجود أعلى اسم الفيلم (Production D) وحذف Details
+        tr.querySelectorAll('button, a, div, span, p, small').forEach(el => {
+          const txt = el.textContent.trim();
+          if(el.children.length === 0 && (/^(details|التفاصيل)$/i.test(txt) || /production\s*d\b/i.test(txt))){
             el.classList.add('mobile-hidden-row');
           }
         });
 
+        // أزرار التحكم (العملة + التقريب العام لكل الأفلام)
         let ctrlWrap = firstCell.querySelector('.mobile-film-controls');
         if(!ctrlWrap){
           ctrlWrap = document.createElement('div');
@@ -5577,8 +5579,10 @@ addEventListener('resize',fitSoon);
 
           const rawLabel = (headers[i] || '').trim();
 
+          // إخفاء أي سطر يطابق Production D أو Details أو Company Share/Profit أو أي سطر بعد Cash on Cash
           if(
             passedCashOnCash ||
+            /production\s*d\b/i.test(rawLabel) ||
             /^(details|التفاصيل)$/i.test(rawLabel) ||
             /company\s*share|company\s*profit|share\s*%|حصة الشركة|ربح الشركة|نسبة الشركة/i.test(rawLabel)
           ){
@@ -5594,7 +5598,11 @@ addEventListener('resize',fitSoon);
           const isRev = !isTotalRev && (/Local Theatrical|International Theatrical|Digital|Support|revenue|income|إيراد|ايراد|مبيعات|sales|tv|svod/i.test(displayLabel));
           const isCost = !isProfit && !isCoc && (/cost|expense|budget|fee|تكلف|مصروف|ميزاني|أجر|اجر|ضريب|tax|marketing|p&a|production/i.test(rawLabel));
 
-          if(td.dataset.rawVal === undefined){
+          // 2. التقاط الرقم الأصلي بدقة في كل مرة لا يكون قد أُعيد بناؤه فيها (لضمان عمل التقريب على الإيراد المسرحي والدعم والتكلفة)
+          if(!td.querySelector('.mobile-fin-grid')){
+            const origNum = parseNum(td.textContent);
+            td.dataset.rawVal = origNum !== null ? String(origNum) : '0';
+          } else if(td.dataset.rawVal === undefined){
             const origNum = parseNum(td.textContent);
             td.dataset.rawVal = origNum !== null ? String(origNum) : '0';
           }
@@ -5624,6 +5632,7 @@ addEventListener('resize',fitSoon);
             addedRevTitle = true;
           }
 
+          td.classList.remove('mobile-hidden-row');
           const rowClass = isTotalRev ? 'row-total-rev' : (isProfit ? 'row-profit' : (isRev ? 'row-rev' : (isCost ? 'row-cost' : '')));
 
           td.innerHTML =
@@ -5635,6 +5644,7 @@ addEventListener('resize',fitSoon);
             '</div>';
         });
 
+        // وضع Cash on Cash مباشرة أسفل Profit
         const finalProfit = profitBefore !== null ? profitBefore : (totalRevBefore - totalCostBefore);
         const cocBefore = formatPct(finalProfit, totalCostBefore);
         const cocAfter = formatPct(finalProfit * (pct / 100), totalCostBefore * (pct / 100));
@@ -5649,6 +5659,12 @@ addEventListener('resize',fitSoon);
 
         if(profitCell){
           profitCell.insertAdjacentElement('afterend', cocDiv);
+          // 3. حذف/إخفاء كل السطور التي تلي Cash on Cash بعد Profit
+          let nextEl = cocDiv.nextElementSibling;
+          while(nextEl){
+            nextEl.classList.add('mobile-hidden-row');
+            nextEl = nextEl.nextElementSibling;
+          }
         } else {
           tr.appendChild(cocDiv);
         }
